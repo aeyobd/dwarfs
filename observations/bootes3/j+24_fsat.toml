@@ -6,3 +6,7 @@
 f_sat = 0.0013240742518833015 # derived manually
 
 
+[1c]
+
+f_sat = 0.0009
+

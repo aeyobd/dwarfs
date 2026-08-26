@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.1
+# v1.0.3
 
 using Markdown
 using InteractiveUtils
@@ -78,6 +78,8 @@ geha_all = let
 	df = read_fits("processed/rv_deimos.fits")
 	filt = df.system .== Ref("Boo3")
 	filt .&= .!ismissing.(df.source_id )
+	filt .&= df.pmem_novar .== (df.pmem .> 0.5)
+	filt .&= df.RV_err .> 0
 	df[!, "RV_sigma"] .= 0
 	df[!, "RV_count"] .= 1
 	df[filt, :]
@@ -90,6 +92,12 @@ md"""
 
 # ╔═╡ d3333b48-aa4e-42c1-9e0a-bbff98e3647d
 all_studies = ["geha26", "li26"]
+
+# ╔═╡ 13d88348-ebaf-4b1f-acf2-567634a3371b
+sum(.!isfinite.(li_all.RV_err))
+
+# ╔═╡ 8edded94-dac2-4548-8bb1-b706cedb4558
+geha_all.RV_err
 
 # ╔═╡ fe6fa910-f41e-4657-836b-7eda2f0cddb2
 function add_xmatch!(df, new, suffix)
@@ -112,6 +120,20 @@ all_stars = let
 	all_stars
 
 end
+
+# ╔═╡ b6cc3b87-b75c-4a0d-bec3-95c50fe9a4c3
+meas_stars = let
+	filt = .!ismissing.(all_stars.RV_geha26)
+	filt .|= .!ismissing.(all_stars.RV_li26)
+
+	all_stars[filt, :]
+end
+
+# ╔═╡ 9a582922-ca82-47d4-8d07-604f98b07586
+unique(meas_stars.RV_count_geha26)
+
+# ╔═╡ 57c0cc62-fd3b-446b-9bfa-7222eed3cd1a
+RVUtils.add_rv_means!(meas_stars, all_studies)
 
 # ╔═╡ 3e2a9c87-e464-4c84-95cf-d70f0cece9e2
 filt_is_meas = all_stars.RV_nstudy .> 0
@@ -261,15 +283,6 @@ compare_rv("geha26", "li26")
 
 # ╔═╡ 7c5cee19-8ff4-4a77-85c4-115273f08afe
 print(intersect(Set(geha_all.source_id), Set(li_all.source_id)))
-
-# ╔═╡ a784d463-891a-4ccc-971f-2792fcdfd722
-geha_all[geha_all.source_id .== [1450782713560551808], :]
-
-# ╔═╡ f73dd9b4-a52e-497d-93db-2a9f59fdf058
-li_all[li_all.source_id .== [1450782713560551808], :]
-
-# ╔═╡ 102c73ef-2c95-4784-80df-ed0312511c00
-
 
 # ╔═╡ 3655b6a0-ac9a-4a49-86fd-6a6484409819
 md"""
@@ -508,7 +521,12 @@ end
 # ╠═9ed91d41-e650-4d3c-9e74-100ff3d57d82
 # ╟─bbf49122-11b1-4272-a660-0437c6aa2b3f
 # ╠═d3333b48-aa4e-42c1-9e0a-bbff98e3647d
+# ╠═13d88348-ebaf-4b1f-acf2-567634a3371b
 # ╠═e472cbb6-258e-4303-85e2-56f26358c97b
+# ╠═b6cc3b87-b75c-4a0d-bec3-95c50fe9a4c3
+# ╠═9a582922-ca82-47d4-8d07-604f98b07586
+# ╠═57c0cc62-fd3b-446b-9bfa-7222eed3cd1a
+# ╠═8edded94-dac2-4548-8bb1-b706cedb4558
 # ╠═fe6fa910-f41e-4657-836b-7eda2f0cddb2
 # ╠═3e2a9c87-e464-4c84-95cf-d70f0cece9e2
 # ╠═73bd1553-e2ae-4bfb-aac1-0880346f5054
@@ -536,9 +554,6 @@ end
 # ╠═609f55cd-aa49-4a5e-b871-413ec7ef0990
 # ╠═f61debe4-8b23-4415-b77c-43c4465ccfcb
 # ╠═7c5cee19-8ff4-4a77-85c4-115273f08afe
-# ╠═a784d463-891a-4ccc-971f-2792fcdfd722
-# ╠═f73dd9b4-a52e-497d-93db-2a9f59fdf058
-# ╠═102c73ef-2c95-4784-80df-ed0312511c00
 # ╟─3655b6a0-ac9a-4a49-86fd-6a6484409819
 # ╠═7f13339e-6a0c-4944-8a36-5ab136fd8415
 # ╠═92a32c4c-59d8-4d3f-8709-d66fae10bfe9

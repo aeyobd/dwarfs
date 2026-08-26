@@ -57,3 +57,6 @@ We have clarified and added a summary of the discussion of this issue in Section
 > Are 150 bibliographic references really needed for this paper? This corresponds to 5 out 21 pages in the whole paper dedicated to references. I think this overabundance of citations is not of help for the reader to understand the background because it is confusing. 
 
 We have trimmed the number of citations, particularly where multiple works are given as examples. The references are trimmed to 124 and now span less than 3 full pages in draft form (including DOI's). 
+
+
+

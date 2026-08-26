@@ -26,9 +26,9 @@ md"""
 
 # ╔═╡ 50488b8f-6886-4191-8778-af66929f1445
 begin 
-	rv_file = "rv_deimos.fits"
-	j24_sample = "2c"
-	psat_min = 0.2
+	rv_file = "rv_combined.fits"
+	j24_sample = "1c"
+	psat_min = 0.5
 end
 
 # ╔═╡ 680e7f76-cb4d-40d6-9a9f-d4672427a633
@@ -101,7 +101,7 @@ rv_meas = let
 end
 
 # ╔═╡ b76a094e-11a4-4d43-869b-27c7f0c2eaee
-hist(rv_meas.delta_rv_err ./ rv_meas.RV_err)
+hist(filter(isfinite, rv_meas.delta_rv_err ./ rv_meas.RV_err))
 
 # ╔═╡ c28071fe-6077-43ad-b930-604483d5eb28
 md"""
@@ -175,7 +175,7 @@ scatter(nonmemb_stars.xi, nonmemb_stars.eta)
 scatter(memb_stars.xi, memb_stars.eta, markersize=2, alpha=0.4)
 
 # ╔═╡ 732a4a2d-963b-44a8-aa81-c008906728fe
-sum(skipmissing(memb_stars.P_SAT_deimos_geha26 .> 0.2))
+sum(skipmissing(memb_stars.pmem_novar .> 0.2))
 
 # ╔═╡ 1a2a5771-a6c5-4481-8c99-e82c3d50160c
 sum(skipmissing(memb_stars.P_sat_li26 .> 0.5))

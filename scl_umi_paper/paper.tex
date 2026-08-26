@@ -1,7 +1,4 @@
 \documentclass[linenumbers, twocolumn, twocolappendix]{aastex701}
-%DIF LATEXDIFF DIFFERENCE FILE
-%DIF DEL paper_rev1.tex   Fri Jul 10 15:46:05 2026
-%DIF ADD paper.tex        Sun Aug 16 12:00:47 2026
 
 \usepackage{amsmath}
 \usepackage{apjfonts}
@@ -68,46 +65,6 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
-%DIF BOLD PREAMBLE %DIF PREAMBLE
-\DeclareOldFontCommand{\bf}{\normalfont\bfseries}{\mathbf} %DIF PREAMBLE
-\providecommand{\DIFadd}[1]{{\bf #1}} %DIF PREAMBLE
-\providecommand{\DIFdel}[1]{} %DIF PREAMBLE
-%DIF SAFE PREAMBLE %DIF PREAMBLE
-\providecommand{\DIFaddbegin}{} %DIF PREAMBLE
-\providecommand{\DIFaddend}{} %DIF PREAMBLE
-\providecommand{\DIFdelbegin}{} %DIF PREAMBLE
-\providecommand{\DIFdelend}{} %DIF PREAMBLE
-\providecommand{\DIFmodbegin}{} %DIF PREAMBLE
-\providecommand{\DIFmodend}{} %DIF PREAMBLE
-%DIF FLOATSAFE PREAMBLE %DIF PREAMBLE
-\providecommand{\DIFaddFL}[1]{\DIFadd{#1}} %DIF PREAMBLE
-\providecommand{\DIFdelFL}[1]{\DIFdel{#1}} %DIF PREAMBLE
-\providecommand{\DIFaddbeginFL}{} %DIF PREAMBLE
-\providecommand{\DIFaddendFL}{} %DIF PREAMBLE
-\providecommand{\DIFdelbeginFL}{} %DIF PREAMBLE
-\providecommand{\DIFdelendFL}{} %DIF PREAMBLE
-%DIF LISTINGS PREAMBLE %DIF PREAMBLE
-\RequirePackage{listings} %DIF PREAMBLE
-\lstdefinelanguage{DIFcode}{ %DIF PREAMBLE
-%DIF DIFCODE_BOLD %DIF PREAMBLE
-  % unfortunately \bfseries cannot be combined with ttfamily without extra packages %DIF PREAMBLE
-  % also morecomment=[il] is broken as of v1.5b of listings at least %DIF PREAMBLE
-  % workaround: plot in white with tiny font %DIF PREAMBLE
-  % morecomment=[il]{\%DIF\ <\ }, %DIF PREAMBLE
-  moredelim=[il][\color{white}\tiny]{\%DIF\ <\ }, %DIF PREAMBLE
-  moredelim=[il][\sffamily\bfseries]{\%DIF\ >\ } %DIF PREAMBLE
-} %DIF PREAMBLE
-\lstdefinestyle{DIFverbatimstyle}{ %DIF PREAMBLE
-	language=DIFcode, %DIF PREAMBLE
-	basicstyle=\ttfamily, %DIF PREAMBLE
-	columns=fullflexible, %DIF PREAMBLE
-	keepspaces=true %DIF PREAMBLE
-} %DIF PREAMBLE
-\lstnewenvironment{DIFverbatim}{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
-\lstnewenvironment{DIFverbatim*}{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
-%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
-
 \begin{document}
 
 \title{Galactic tides and the outer density profile of the Sculptor and Ursa Minor dwarf spheroidals}
@@ -124,8 +81,8 @@
 
 \author[0000-0003-3862-5076, gname='Julio', sname='Navarro']{Julio F. Navarro}
 \affiliation{Department of Physics and Astronomy, University of Victoria, PO Box 1700 STN CSC, Victoria, BC  V8W 2Y2, Canada}
-\DIFaddbegin \affiliation{KU-KIST Green School, Korea University}
-\DIFaddend \email[]{jfn@uvic.ca}
+\affiliation{KU-KIST Green School, Korea University}
+\email[]{jfn@uvic.ca}
 
 \author[0000-0002-4350-7632, gname='Jaclyn', sname='Jensen']{Jaclyn Jensen}
 \affiliation{Department of Physics and Astronomy, Dartmouth College, 6127 Wilder Laboratory,  Hanover, NH 03755-3528, USA}
@@ -192,17 +149,20 @@ Our paper is organized as follows.  Section~\ref{sec:gaia}  describes the densit
     \centering
     \includegraphics[scale=1]{classical_dwarf_profiles.pdf}
     \caption{
-        The density profiles of
+        Top: The density profiles of
         Sculptor (orange squares), Ursa Minor (green triangles), and other
         classical dwarfs (blue lines, see text for the list of dSphs included)
         compared to 2D exponential (solid black
-        line) and Plummer density profiles (dashed black line).  
+        line) and Plummer density profiles (dashed black line).  The top panel
+        has the same $x$-axis as the bottom panel. Bottom: The residual density
+        profiles when subtracting a 2D exponential.
+        Notes:
         We calculate the density profiles from \jj{} candidates with membership probabilities $P_\text{sat} > 0.2$. Density profiles are plotted as a function of the elliptical radius ($R_\text{ell}$, see equation~\ref{eq:r_ell})
-        scaled to the half-light radius used in \citet{MV2020a} for each dwarf, and the
+        scaled to the half-light radius ($R_h$) used in \citet{MV2020a} for each dwarf, and the
          stellar density scaled to the density at half-light
-        radius. We use bins of 0.05 dex width in $\log R$, and  residuals (lower
-        panel) are with respect to the 2D exponential. 
-}
+        radius $(\Sigma_h)$. We use bins of 0.05 dex width in $\log R$.
+        \textbf{rewrite.}
+    }
 
     \label{fig:observed_density_profiles}
 \end{figure}
@@ -456,10 +416,9 @@ Indeed, we find that the velocity dispersion in the simulations today is within 
     line-of-sight velocity of stars within three half-light radii of the
     center.
 }
-Binary stars may  \DIFaddbegin \DIFadd{inflate the observed }\DIFaddend velocity dispersion of dwarf galaxies \DIFaddbegin \DIFadd{, especially for ultra-faint systems. The effect depends on the binary population, the availability of multi-epoch observations, and the intrinsic velocity dispersion of the system \citep{minor+2010, pianta+capuzzo-dolcetta+carraro2022, arroyo-polonio+battaglia+thomas2026}. In classical dwarf spheroidals, like }\DIFaddend Scl or UMi \DIFaddbegin \DIFadd{, binaries are unlikely to raise the velocity dispersion by more than }\DIFaddend ${\sim} 1\,\kms$  \citep[e.g.,][]{spencer+2017}.  Scl and UMi's velocity dispersion likely accurately reflects the underlying dark matter component\DIFaddbegin \DIFadd{.
-}
+Binary stars may inflate the observed velocity dispersion of dwarf galaxies, especially for ultra-faint systems. The effect depends on the binary population, the availability of multi-epoch observations, and the intrinsic velocity dispersion of the system \citep{minor+2010, pianta+capuzzo-dolcetta+carraro2022, arroyo-polonio+battaglia+thomas2026}. In classical dwarf spheroidals, like Scl or UMi, binaries are unlikely to raise the velocity dispersion by more than ${\sim} 1\,\kms$  \citep[e.g.,][]{spencer+2017}. Scl and UMi's velocity dispersion likely accurately reflects the underlying dark matter component.
 
-\DIFadd{For simplicity, we assume an initially spherical galaxy. Both Scl and UMi have elliptical stellar components in projection (see Table~\ref{tbl:obs_props}) and may be highly elliptical in 3D \citep[e.g.,][]{an+koposov2022}. We explored an initially oblate N-body model (not shown) which evolved similarly to our spherical models and became more spherical over time \citep[see also][]{battaglia+sollima+nipoti2015}. A complete investigation into the tidal evolution of elliptical halos is beyond our scope}\DIFaddend . 
+For simplicity, we assume an initially spherical galaxy. Both Scl and UMi have elliptical stellar components in projection (see Table~\ref{tbl:obs_props}) and may be highly elliptical in 3D \citep[e.g.,][]{an+koposov2022}. We explored an initially oblate N-body model (not shown) which evolved similarly to our spherical models and became more spherical over time \citep[see also][]{battaglia+sollima+nipoti2015}. A complete investigation into the tidal evolution of elliptical halos is beyond our scope. 
 
 
 We use \gadget{}, with an \agama{} external potential plug-in, for our N-body simulations. 
@@ -595,7 +554,7 @@ For comparison, the black lines in Figure~\ref{fig:orbits} show the orbits of ou
 \begin{figure*}
     \centering
     \includegraphics[scale=1]{density_i_f_w_lmc.pdf}
-
+    
     \caption{
         The stellar density profile of each model before (dotted) and after
         (solid) tidal evolution as compared to the observed density profile from \jj{} 
@@ -933,7 +892,7 @@ While we have presented the above algorithm for one specific case, we have found
                   %$\tilde\chi^2$  &     $232.86$  &     $108.30$  &      $59.97$  &      $11.87$  &      $89.79$  &      $13.71$  &       $0.16$  \\
   $\tilde\chi^2$  & \ldots &      $92$  &      $10$  &       $5.4$  &       $3.0$  &       $7.9$  &       $0.5$  &       $0.01$ 
      \enddata
-
+     
     \label{tbl:action_shifts}
 
 
@@ -1154,7 +1113,7 @@ Table~\ref{tbl:obs_props_other} contains the observed positions, kinematics, and
          & \colhead{($\kms$)  }
          %& ---
  }
-
+         
     \startdata
      Sagittarius &   $284.0951$ &  $ -30.5499$ & $ 17.10\pm0.15$ &      $-2.68$ &      $-1.39$ &     $143.90$ & $ 205\pm7$ & $ 12.91\pm0.45$ & 1, 2 \\
        Antlia II &   $143.8867$ &  $ -36.7672$ & $ 20.47\pm0.09$ &      $-0.09$ &       $0.12$ &     $290.70$ & $ 60.00\pm5.67$ & $ 5.98\pm0.36$ & 3, 4, 5 \\
@@ -1167,7 +1126,7 @@ Table~\ref{tbl:obs_props_other} contains the observed positions, kinematics, and
 CVn I &   $202.0146$ &  $ +33.5558$ & $ 21.62\pm0.06$ &      $-0.11$ &      $-0.12$ &      $30.90$ & $ 6.95\pm0.31$ & $ 7.60\pm0.40$ & 3, 14 \\
        Crater II &   $177.3100$ &  $ -18.4131$ & $ 20.35\pm0.02$ &      $-0.07$ &      $-0.11$ &      $87.50$ & $ 30.40\pm2.60$ & $ 2.70\pm0.30$ & 3 \\
    \enddata
-
+   
     \label{tbl:obs_props_other}
 
     \tablecomments{

@@ -61,10 +61,64 @@ md"""
 ## Data loading
 """
 
+# ╔═╡ cd420ec2-3a6b-4662-8d15-b592497a25ba
+header = [
+    "system",
+"object",
+"ra",
+"dec",
+"nmask",
+"nexp",
+"texp",
+"masknames",
+"slitwidth",
+"mjd",
+"sn",
+"serendip",
+"marz-flag",
+"RV",
+"RV_err",
+"hrv_chi2",
+"photsrc",
+"gmag0",
+"rmag0",
+"e_gmag0",
+"e_rmag0",
+"mvmag1",
+"rproj_arc",
+"rproj_kpc",
+"ewnai",
+"e_ewnai",
+"ewcat",
+"e_ewcat",
+"feh",
+"feh_err",
+"ewca1",
+"ewca2",
+"ewca3",
+"f_ewcat",
+"gaia",
+"pmra",
+"pmra_err",
+"pmdec",
+"pmdec_err",
+"pmcorr",
+"plx",
+"plx_err",
+"aen",
+"aen_sig",
+"flag_coadd",
+"flag_var",
+"flag_gaia",
+"flag_hb",
+"pmem",
+"pmem_novar",
+
+]
+
 # ╔═╡ d6a2ebb4-f125-4f28-9009-fc67d5dda5a1
-raw_table = CSV.read("../data/deimos_velocities.txt", DataFrame, ignorerepeated=true, delim=" ", skipto=36, 
-	header=["system", "ra", "dec", "r_mag", "g_r", "nmask", "texp", "SN", "RV",
-			"RV_err", "WECaT", "EWCaT_err", "FE_H", "FE_H_err", "Var", "P_SAT_deimos"]
+raw_table = CSV.read("../data/deimos_velocities.txt", DataFrame, ignorerepeated=true, delim=" ", skipto=88, 
+	header=header
 					)
 
 # ╔═╡ d5e1fc38-9b93-4024-9259-c9253914c72a
@@ -109,12 +163,27 @@ df_out = let
 	df = copy(boo3_deimos)
 	df[!, :source_id] .= source_id
 	df[!, :F_match] = F_match
-	df[!, :F_scatter] .= true
+	df[!, :F_scatter] .= boo3_deimos.pmem_novar .!= 0
 	# df[:, :RV_err_orig] = copy(df.RV_err)
 	# df[:, :RV_err] = @. sqrt(df.RV_err^2 *1.4^2 + 1.1^2 )
 
 	df
 end
+
+# ╔═╡ 55e90f76-5cf0-430d-90db-dfd160d3a0a3
+unique(df_out.pmem_novar)
+
+# ╔═╡ 674cbcea-6968-496c-aaf8-0cda6a8ba3f3
+unique(df_out.flag_gaia)
+
+# ╔═╡ d4ff3049-bb9e-462d-8b43-b154cfda9d77
+sum((df_out.flag_gaia .== 1) .&& (df_out.pmem_novar  .== 1))
+
+# ╔═╡ 7f1e89eb-6458-4b87-b76e-4a5eeb5b0fe7
+df_out[(df_out.pmem  .> 0.5) .!= (df_out.pmem_novar .== 1), :]
+
+# ╔═╡ f9fed514-b0ab-485b-b699-ee910ac64f49
+sum((df_out.pmem  .> 0.5) .&& (df_out.flag_gaia .== 1))
 
 # ╔═╡ f71152ad-d576-4205-bece-92c85783c089
 write_fits("processed/rv_deimos.fits", df_out, overwrite=true)
@@ -125,7 +194,7 @@ md"""
 """
 
 # ╔═╡ 0272cf3b-4299-488a-9d63-4262813c617e
-hist(raw_table.Var)
+hist(raw_table.flag_var)
 
 # ╔═╡ 423e446b-3cf6-4150-8b94-c4d7388fceb4
 @assert length(unique(skipmissing(df_out.source_id))) == sum(filt_xmatch)
@@ -199,7 +268,7 @@ end
 
 # ╔═╡ 344f3c29-0873-4180-9025-51aeaeb2c681
 boo3_members = let
-	filt_memb = (boo3_deimos.P_SAT_deimos .> 0.5) .& (boo3_deimos.Var .<= 0)
+	filt_memb = boo3_deimos.pmem_novar .== 1
 	df = boo3_deimos[filt_memb, :]
 	df
 end
@@ -235,6 +304,7 @@ end
 # ╠═9a20ce08-79ce-4e23-ac4d-1c0af8de6ea7
 # ╠═3e0eb6d1-6be4-41ec-98a5-5e9167506e61
 # ╟─c470c2b9-093d-42ab-b96d-9dac231ccabc
+# ╠═cd420ec2-3a6b-4662-8d15-b592497a25ba
 # ╠═d6a2ebb4-f125-4f28-9009-fc67d5dda5a1
 # ╠═d5e1fc38-9b93-4024-9259-c9253914c72a
 # ╠═0137b308-f0c6-4e73-afa6-346797b6f304
@@ -244,6 +314,11 @@ end
 # ╠═a6f7f1a1-2dad-4397-9565-7b2aaf1fa733
 # ╠═412148d2-3b14-400a-b93b-f4aa18965d8d
 # ╠═28a22929-89f2-422d-9cf0-b06d7e45d9a4
+# ╠═55e90f76-5cf0-430d-90db-dfd160d3a0a3
+# ╠═674cbcea-6968-496c-aaf8-0cda6a8ba3f3
+# ╠═d4ff3049-bb9e-462d-8b43-b154cfda9d77
+# ╠═7f1e89eb-6458-4b87-b76e-4a5eeb5b0fe7
+# ╠═f9fed514-b0ab-485b-b699-ee910ac64f49
 # ╠═f71152ad-d576-4205-bece-92c85783c089
 # ╟─4b8a45ce-4862-4842-8c60-bae9a64acd75
 # ╠═0272cf3b-4299-488a-9d63-4262813c617e

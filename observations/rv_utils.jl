@@ -141,13 +141,14 @@ end
 Remove missing values from the array and exclude values outside of low and high.
 """
 function filt_missing(col; low=-Inf, high=Inf, verbose=true)
-	filt =  @. !ismissing(col) && !isnan(col)
-	filt1 = high .> col .> low
+    filt =  @. !ismissing(col) && !isnan(col)
+    filt1 = high .> col .> low
+
     if verbose
         @info "excluding $(sum(.!(filt1)[filt])) outliers"
     end
 
-	return filt .& filt1
+    return filt .& filt1
 end
 
 
@@ -268,7 +269,7 @@ end
 
 
 """
-    add_gsr!(df::DataFrame; distance, pmra, pmdec)
+    add_gsr!(df::DataFrame; distance)
 
 Add the GSR corrected proper motions and radial velocities to the dataframe.
 Requires columns `ra`, `dec`, `RV`.
@@ -288,6 +289,30 @@ function add_gsr!(df::DataFrame; distance)
 
     df
 end
+
+
+
+#"""
+#    add_gsr!(df::DataFrame; distance, pmra, pmdec)
+#
+#Add the GSR corrected proper motions and radial velocities to the dataframe assuming systemic pmra and pmdec.
+#Requires columns `ra`, `dec`, `RV`.
+#"""
+#function add_gsr!(df::DataFrame; distance, pmra, pmdec)
+#    obs = [LilGuys.ICRS(ra=row.ra, dec=row.dec, distance=distance,
+#                      pmra=pmra, pmdec=pmdec, radial_velocity=row.RV)
+#           for row in eachrow(df)
+#          ]
+#
+#    obs_gsr = LilGuys.to_frame(LilGuys.transform.(LilGuys.GSR, obs))
+#
+#
+#    df[!, :pmra_gsr] .= NaN
+#    df[!, :pmdec_gsr] .= NaN
+#    df[!, :radial_velocity_gsr] = obs_gsr.radial_velocity
+#
+#    df
+#end
 
 
 """
@@ -673,7 +698,7 @@ function xmatch_and_clean(rv_all, j24, obs_properties; require_match=true)
 	add_gsr!(rv_meas, distance=obs_properties["distance"])
 
 	Δrv = rv_correction(rv_meas.ra, rv_meas.dec, gsr0)
-    @info "typical uncertainty $(Measurements.uncertainty.(Δrv))"
+        @info "typical uncertainty $(Measurements.uncertainty.(Δrv))"
 
 	rv_meas[!, :delta_rv] = Measurements.value.(Δrv)
 	rv_meas[!, :delta_rv_err] = Measurements.uncertainty.(Δrv)

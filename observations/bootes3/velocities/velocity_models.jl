@@ -39,10 +39,10 @@ md"""
 # ╔═╡ 428c3d92-e49c-426e-b328-2d2a8d4c4159
 rv_file = let
 	# "rv_deimos_geha_x_2c.fits"
-	# "rv_combined_x_2c_psat_0.5.fits"
-	"rv_li_x_2c_psat_0.2.fits"
+	"rv_combined_x_1c_psat_0.5.fits"
+	# "rv_li_x_2c_psat_0.2.fits"
 	# "rv_deimos_x_2c_sigma_3.fits"
-	# "rv_deimos_x_2c_psat_0.2.fits"
+	# "rv_deimos_x_1c_psat_0.5.fits"
 end
 
 # ╔═╡ 8b3ad5b9-0ab3-4349-90d0-013ac96ff6b1
@@ -164,37 +164,6 @@ extrema(memb_stars.RV)
 
 # ╔═╡ a1938588-ca40-4844-ab82-88c4254c435b
 length(memb_stars.RV)
-
-# ╔═╡ 6734991c-16c0-4424-a2bb-84bfa811121f
-md"""
-## MCMC Priors
-"""
-
-# ╔═╡ abbd2a53-e077-4af7-a168-b571e1a906b8
-xlabel = L"radial velocity / km s$^{-1}$"
-
-# ╔═╡ 5cf336f6-e3eb-4668-b074-18b396f027be
-prior_samples = DataFrame(
-	sample(RVUtils.model_vel_1c(memb_stars.RV, memb_stars.RV_err), Prior(), n_samples)
-)
-
-# ╔═╡ ccbb694d-f973-40fd-bab7-a2aefbd9fb0b
-pairplot(prior_samples[:, [:μ, :σ]])
-
-# ╔═╡ 74ad07df-f15c-436f-b390-ce95b27f7fab
-let
-	fig, ax = FigAxis(
-		xgridvisible=false,
-		ygridvisible=false,
-		xlabel=xlabel,
-		ylabel="density",
-		title="priors"
-	)
-	
-	RVUtils.plot_samples!(prior_samples, LinRange(-130, 130, 100))
-
-	fig
-end
 
 # ╔═╡ 95ef12d2-174a-47c3-a106-9b4005b2a80d
 md"""
@@ -512,11 +481,6 @@ end
 # ╠═3377f632-713d-4fec-84a9-b0211b02cb43
 # ╠═31a6c2e4-538c-4adc-bbda-5043680b17f7
 # ╠═a1938588-ca40-4844-ab82-88c4254c435b
-# ╟─6734991c-16c0-4424-a2bb-84bfa811121f
-# ╠═abbd2a53-e077-4af7-a168-b571e1a906b8
-# ╠═5cf336f6-e3eb-4668-b074-18b396f027be
-# ╠═ccbb694d-f973-40fd-bab7-a2aefbd9fb0b
-# ╟─74ad07df-f15c-436f-b390-ce95b27f7fab
 # ╟─95ef12d2-174a-47c3-a106-9b4005b2a80d
 # ╠═318d29b9-4c84-4d38-af6d-048518952970
 # ╠═bc7bd936-3f62-4430-8acd-8331ca3ee5ad
