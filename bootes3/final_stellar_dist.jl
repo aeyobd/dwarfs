@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -74,16 +74,37 @@ md"""
 let 
 	f = scatter(
 		allstars["fiducial"].xi_p, allstars["fiducial"].eta_p, 
-		markersize=1, alpha=0.02, color=:black,
+		markersize=1, alpha=0.1, color=:black,
 	    axis=(; aspect=DataAspect())
 	)
 	
 	hlines!(-1, color=COLORS[2])
 	hlines!(1, color=COLORS[2])
+	xlims!(-20, 20)
+	ylims!(-20, 20)
 
 	f
 
 end
+
+# ╔═╡ cd32e7b7-3095-4f43-85c2-a4d8682f2f7b
+let 
+	filt = abs.(allstars["fiducial"].eta_p) .< 1
+	f = scatter(
+		allstars["fiducial"].xi_p[filt], allstars["fiducial"].radial_velocity[filt], 
+		markersize=1, alpha=0.5, color=:black,
+	)
+	
+	
+	xlims!(-20, 20)
+
+	ylims!(100, 200)
+	f
+
+end
+
+# ╔═╡ 056e3318-a9a4-413d-95cb-9dc48a65986c
+
 
 # ╔═╡ d2850fcc-746e-4bed-aa09-9edf872f807c
 1500 / 60
@@ -93,10 +114,11 @@ Ntot = 100
 
 # ╔═╡ 01a9451b-c901-40ff-b25d-965b919138ef
 function plot_stars_hist!(stars; 
-						  limits=(-5, 5, -5, 5), bins=nothing, colorrange=nothing, kwargs...)
+						  limits=(-5, 5, -5, 5), bins=nothing, colorrange=nothing, 
+						  y_key = :eta, kwargs...)
 	w_scale = Ntot / sum(stars.weights)
 
-	h = Arya.histogram2d(stars.xi * 60, stars.eta * 60, bins,  weights=stars.weights * w_scale,  normalization=:density, limits=limits)
+	h = Arya.histogram2d(stars.xi * 60, stars[!, :eta] * 60, bins,  weights=stars.weights * w_scale ./ stars.distance .^ 2,  normalization=:density, limits=limits)
 
 	y = log10.(h.values)
 
@@ -122,7 +144,7 @@ function plot_stars_hist!(stars;
 end
 
 # ╔═╡ 8466fec3-c787-4859-aaf6-8655fc5f8906
-function plot_stars_hist(stars; limits=20 .* 60 .* (-1, 1, -1, 1), title="")
+function plot_stars_hist(stars; limits=20 .* 60 .* (-1, 1, -1, 1), title="", kwargs...)
 	fig = Figure(size=(4, 4) .* 72)
 	ax = Axis(fig[1,1], 
 			 aspect = DataAspect(), 
@@ -181,6 +203,56 @@ end
 
 # ╔═╡ 0a037d03-1f3d-4eaa-b569-fb384453d115
 obs_props = TOML.parsefile(joinpath(ENV["DWARFS_ROOT"], "observations/bootes3/observed_properties.toml"))
+
+# ╔═╡ b9903374-8931-4dba-9574-60b65390bc96
+let 
+	filt = abs.(allstars["fiducial"].eta_p) .< 1
+	f = scatter(
+		allstars["fiducial"].xi_p[filt], allstars["fiducial"].distance[filt], 
+		markersize=3, alpha=0.1, color=:black,
+	)
+	
+	xlims!(-20, 20)
+	ylims!(0, 90)
+	hlines!([obs_props["distance"] - obs_props["distance_em"], obs_props["distance"] + obs_props["distance_em"]])
+
+	f
+
+end
+
+# ╔═╡ 3f505189-84d0-457a-81d4-8ccc537f7f3b
+let 
+	filt = abs.(allstars["fiducial"].eta_p) .< 1
+	f = scatter(
+		allstars["fiducial"].xi_p[filt], allstars["fiducial"].pmra[filt], 
+		markersize=1, alpha=0.1, color=:black,
+	)
+	
+	
+	xlims!(-20, 20)
+	hlines!([obs_props["pmra"] - obs_props["pmra_em"], obs_props["pmra"] + obs_props["pmra_ep"]])
+	ylims!(-4, 0)
+
+	f
+
+end
+
+# ╔═╡ 71269880-ced6-4611-acec-190139a68788
+let 
+	filt = abs.(allstars["fiducial"].eta_p) .< 1
+	f = scatter(
+		allstars["fiducial"].xi_p[filt], allstars["fiducial"].pmdec[filt], 
+		markersize=1, alpha=0.1, color=:black,
+	)
+	
+	
+	xlims!(-20, 20)
+	hlines!([obs_props["pmdec"] - obs_props["pmdec_em"], obs_props["pmdec"] + obs_props["pmdec_ep"]])
+	ylims!(-3, 0)
+
+	f
+
+end
 
 # ╔═╡ b7868c01-8901-4922-94ac-cc8400c43542
 j24 = let
@@ -247,6 +319,11 @@ end
 # ╠═bd6ff7e3-5c4f-427a-aae8-2a8661e824af
 # ╟─9c31d05f-8c6e-4d5a-864e-83b640d13a5b
 # ╠═a5b0c806-c46d-4d89-b709-334138c28278
+# ╠═b9903374-8931-4dba-9574-60b65390bc96
+# ╠═3f505189-84d0-457a-81d4-8ccc537f7f3b
+# ╠═71269880-ced6-4611-acec-190139a68788
+# ╠═cd32e7b7-3095-4f43-85c2-a4d8682f2f7b
+# ╠═056e3318-a9a4-413d-95cb-9dc48a65986c
 # ╠═d2850fcc-746e-4bed-aa09-9edf872f807c
 # ╠═16b6cfdd-6851-475e-96e0-1da503d4ffa9
 # ╠═85f528f3-f79c-4c51-98f3-c90f55393be3

@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.23
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -19,6 +19,9 @@ using DataFrames
 # ╔═╡ e3cb612c-7c1f-4688-8aa0-3cc4de19ec9b
 using PyFITS
 
+# ╔═╡ 986a41fb-1d84-466b-9374-759083671414
+using OrderedCollections
+
 # ╔═╡ 6d3349e7-befc-40ca-981c-47ac3922c090
 suffix = "_6deg"
 
@@ -29,7 +32,7 @@ iso_width = 0.05
 mock = false
 
 # ╔═╡ 7579731a-af68-4858-aa3d-08510fd4b5eb
-mode = "g22"
+mode = "all"
 
 # ╔═╡ 015eae5d-515c-4fa4-9a44-fc478692cd44
 CairoMakie.activate!(type=:png)
@@ -44,7 +47,7 @@ end
 
 # ╔═╡ cfd3c3df-38b7-4f78-b798-a6cbc3bdceef
 if mode == "all"
-	mag_range = (15, 23.0)
+	mag_range = (15, 24.0)
 	color_range = (-0.7, 1.5)
 elseif mode == "g22"
 	mag_range = (15, 22.0)
@@ -87,6 +90,11 @@ R_h = obs_props["R_h"]
 # ╔═╡ fdc022f6-f3f8-419c-a42e-4d695f00536d
 @assert obs_props["distance_modulus_em"] == obs_props["distance_modulus_ep"]
 
+# ╔═╡ 9c807e92-d836-471e-af7c-bacb5e804bc0
+all_isochrones = Dict(
+	age => Utils.read_mist_file(joinpath(".", "../padova", "isochrone.decam.$(age)Gyrs.dat")) for age in [10, 12]
+);
+
 # ╔═╡ f63389bf-77fe-4495-9be5-b4f86f84dc57
 stars = let
 	df = read_fits("data/delve_dr2_good$suffix.fits")
@@ -99,7 +107,7 @@ stars = let
 end
 
 # ╔═╡ b346a53e-6162-4c5d-accf-4c59e327f58f
-iso = Utils.get_isochrone(-2.1, 12, 
+iso = Utils.get_isochrone(all_isochrones, 12, -2.1, 
 					 stage_max = mode=="rgb" ? 3 : 4
 					)
 
@@ -167,6 +175,35 @@ modesuffix = mode=="all" ? "" : ".$mode"
 
 # ╔═╡ 49204205-cf52-4489-a2bd-972e1112b0a8
 write_fits("samples/delve_matched_filter$suffix$modesuffix.fits", df_out, overwrite=true)
+
+# ╔═╡ 29fd18c5-84ce-41de-ab8c-170d1783148b
+reshape(vec(cmd_bkg.density), length(cmd_bkg.x), length(cmd_bkg.y))
+
+# ╔═╡ 9c0c9804-2b91-4967-8ae3-009a85976a33
+cmd_bkg.density
+
+# ╔═╡ fefdb94f-ea34-45d4-8042-633e7add95da
+"samples/delve_matched_filter_map_$suffix$modesuffix.toml"
+
+# ╔═╡ 83ab28d8-d516-4261-a87f-95d62113a8a9
+write_maps = false
+
+# ╔═╡ 1d357195-1e6c-4640-8a73-9e0f53526824
+if write_maps
+    open("samples/delve_matched_filter_map$suffix$modesuffix.toml", "w") do f
+        d = OrderedDict(
+            :x => cmd_bkg.x,
+            :y => cmd_bkg.y,
+            :L_bkg => vec(cmd_bkg.density),
+            :L_sat => vec(cmd_sat.density)
+        )
+
+        TOML.print(f, d)
+    end
+end
+
+# ╔═╡ 2f8d1391-00d4-423f-a2d8-fbed29170bb5
+cmd_bkg
 
 # ╔═╡ 708d7ad5-d284-41ac-8aff-2e74891e9f54
 md"""
@@ -273,7 +310,7 @@ let
 	heatmap!(cmd_sat.x, cmd_sat.y, (cmd_sat.density ./ cmd_bkg.density), colorrange=(0, 10))
 	hideydecorations!()
 
-	@savefig "matched_filter_model"
+	@savefig "matched_filter_model$suffix$modesuffix"
 	fig
 
 end
@@ -355,136 +392,6 @@ end
 # ╔═╡ 2a76de21-3027-43ea-b947-56475a30e111
 hist(LLR, bins=LinRange(-4, 2, 100))
 
-# ╔═╡ ed8b8c35-7afb-457d-a5c6-d9a16a497937
-md"""
-## Completeness
-"""
-
-# ╔═╡ c62a3752-30d6-425e-a8cd-13347bbf1983
-import KernelDensity: kde
-
-# ╔═╡ 72c9db08-0c9e-4188-a300-8f6034029c66
-function kernel_mode(data::AbstractVector{<:Real}; bandwidth::Real)
-    k = kde(data; bandwidth=bandwidth)
-    mode_idx = argmax(k.density)
-    return k.x[mode_idx]
-end
-
-# ╔═╡ 7a9a905a-8b3c-490c-ab9a-c8b3c581d1a7
-kernel_mode(stars.gmag, bandwidth=0.05)
-
-# ╔═╡ 89f8f6de-4569-4b96-9f3c-15841e98b49f
-import StatsBase: median
-
-# ╔═╡ 8c90c029-aedc-4745-84ed-911efe78b8d5
-function five_sigma_depth(values)
-	mags = first.(values)
-	errs = last.(values)
-
-	magerr_0 = 0.2
-	magerr_w = 0.05
-	filt = magerr_0 - magerr_w .<= errs .<= magerr_0 + magerr_w
-	if sum(filt) == 0
-		return NaN
-	else
-		return median(mags[filt])
-	end
-end
-
-# ╔═╡ 7d1c5c26-0a44-42a6-b15b-c708dcd3a505
-five_sigma_depth(zip(stars.gmag, stars.magerr_psf_g))
-
-# ╔═╡ 0886ca9e-b31e-465a-aab9-fc46068ae91b
-five_sigma_depth(zip(stars.rmag, stars.magerr_psf_r))
-
-# ╔═╡ d28e2b85-79cd-4473-a735-6e46c77ec1eb
-function binned_stats(x, y, z, stat_func; x_bins=45, y_bins=45)
-    x_edges = range(minimum(x), maximum(x), length=x_bins + 1)
-    y_edges = range(minimum(y), maximum(y), length=y_bins + 1)
-
-    mode_grid = fill(NaN, x_bins, y_bins)
-
-    for i in 1:x_bins
-        for j in 1:y_bins
-            mask = (x_edges[i] .<= x .< x_edges[i+1]) .&
-                   (y_edges[j] .<= y .< y_edges[j+1])
-            z_vals = z[mask]
-			
-            if length(z_vals) >= 2
-                mode_grid[i, j] = stat_func(z_vals)
-            end
-        end
-    end
-
-    x_centers = collect(0.5 .* (x_edges[1:end-1] .+ x_edges[2:end]))
-    y_centers = collect(0.5 .* (y_edges[1:end-1] .+ y_edges[2:end]))
-
-    return Utils.DensityMap(x_centers, y_centers, mode_grid)
-end
-
-# ╔═╡ f68df67c-50fc-4bf3-8a2a-d5a810f869be
-extrema(stars.eta)
-
-# ╔═╡ 341d33bf-fc9c-4264-8513-05d7fa4ee45b
-function plot_density_map(density_map; colorlabel="", kwargs...)
-	fig = Figure()
-
-	ax = Axis(fig[1,1],
-			 xlabel = "xi / arcmin",
-			 ylabel = "eta / arcmin",
-			 xreversed = true, 
-			 aspect=DataAspect())
-
-	p = heatmap!(density_map.x, density_map.y, density_map.density; kwargs...)
-
-	@info minimum(density_map.density[isfinite.(density_map.density)])
-	@info diff(density_map.x)[1]
-	Colorbar(fig[1,2], p, label=colorlabel)
-	fig
-end
-
-# ╔═╡ 021bc8cb-0449-4cae-898a-b7258bf7d6ef
-let 
-	modes = binned_stats(stars.xi, stars.eta, stars.gmag, x -> kernel_mode(x, bandwidth=0.2))
-		
-	plot_density_map(modes, colorrange=(23.4, 24) .- 0.2)
-end
-
-# ╔═╡ 1d94e532-d99e-47e1-ab62-8b3c5692f4ee
-let
-	m = binned_stats(stars.xi, stars.eta, collect(zip(stars.gmag, stars.magerr_psf_g)), five_sigma_depth,)
-	
-	plot_density_map(m, colorlabel="5σ depth g",  colorrange=(23.5, 24))
-end
-
-# ╔═╡ 89f9f774-b1af-444c-bbba-059cdfe278e5
-let
-	m = binned_stats(stars.xi, stars.eta, collect(zip(stars.gmag, stars.magerr_psf_g)), five_sigma_depth)
-
-	hist(vec(m.density[isfinite.(m.density)]), bins=60)
-end
-
-# ╔═╡ bb2ec2cc-4e82-42c6-a0a4-f2abedfaf2ce
-let
-	m = binned_stats(stars.xi, stars.eta, collect(zip(stars.rmag, stars.magerr_psf_r)), five_sigma_depth)
-
-	hist(vec(m.density[isfinite.(m.density)]),  bins=60)
-end
-
-# ╔═╡ 0b1aab30-6042-4d59-bfef-e1ed7b17082e
-let
-	m = binned_stats(stars.xi, stars.eta, collect(zip(stars.rmag, stars.magerr_psf_r)), five_sigma_depth)
-
-	plot_density_map(m, colorlabel="5σ depth r", colorrange=(22.9, 23.5))
-end
-
-# ╔═╡ c0459b64-2393-45dd-aac0-9d193866134a
-let 
-	modes = binned_stats(stars.xi, stars.eta, stars.rmag, x -> kernel_mode(x, bandwidth=0.1), x_bins=30, y_bins=30)
-		
-	plot_density_map(modes, colorrange=(22.2, 23.5) .- 0.3)
-end
-
 # ╔═╡ Cell order:
 # ╠═6d3349e7-befc-40ca-981c-47ac3922c090
 # ╠═c185afc3-f34b-4f75-b7e5-68c7d7e45a3a
@@ -504,6 +411,7 @@ end
 # ╠═6ed9796f-b522-4e62-82b5-62f0297c1e35
 # ╠═90a3ba08-28eb-4529-bfb7-c6d01b3dd979
 # ╠═fdc022f6-f3f8-419c-a42e-4d695f00536d
+# ╠═9c807e92-d836-471e-af7c-bacb5e804bc0
 # ╠═f63389bf-77fe-4495-9be5-b4f86f84dc57
 # ╠═b346a53e-6162-4c5d-accf-4c59e327f58f
 # ╠═78b5414f-8961-4446-bfb7-9c0e852dd5b7
@@ -521,6 +429,13 @@ end
 # ╠═e9fa2fb1-e9f5-4f00-8ae7-f28dc40ff665
 # ╠═eafcd5f0-a300-4440-875e-ce618b449904
 # ╠═49204205-cf52-4489-a2bd-972e1112b0a8
+# ╠═29fd18c5-84ce-41de-ab8c-170d1783148b
+# ╠═9c0c9804-2b91-4967-8ae3-009a85976a33
+# ╠═986a41fb-1d84-466b-9374-759083671414
+# ╠═fefdb94f-ea34-45d4-8042-633e7add95da
+# ╠═83ab28d8-d516-4261-a87f-95d62113a8a9
+# ╠═1d357195-1e6c-4640-8a73-9e0f53526824
+# ╠═2f8d1391-00d4-423f-a2d8-fbed29170bb5
 # ╟─708d7ad5-d284-41ac-8aff-2e74891e9f54
 # ╠═baccd40f-4128-4031-973b-1389845f2972
 # ╠═79bb12ce-2a31-47c6-9265-2c5ec9dffa48
@@ -540,20 +455,3 @@ end
 # ╠═f884701a-80e7-458c-88d7-db626254608e
 # ╠═1db09bab-cdc0-49e5-9b18-8b0eb82e3300
 # ╠═2a76de21-3027-43ea-b947-56475a30e111
-# ╠═ed8b8c35-7afb-457d-a5c6-d9a16a497937
-# ╠═c62a3752-30d6-425e-a8cd-13347bbf1983
-# ╠═72c9db08-0c9e-4188-a300-8f6034029c66
-# ╠═7a9a905a-8b3c-490c-ab9a-c8b3c581d1a7
-# ╠═89f8f6de-4569-4b96-9f3c-15841e98b49f
-# ╠═8c90c029-aedc-4745-84ed-911efe78b8d5
-# ╠═7d1c5c26-0a44-42a6-b15b-c708dcd3a505
-# ╠═0886ca9e-b31e-465a-aab9-fc46068ae91b
-# ╠═d28e2b85-79cd-4473-a735-6e46c77ec1eb
-# ╠═f68df67c-50fc-4bf3-8a2a-d5a810f869be
-# ╠═341d33bf-fc9c-4264-8513-05d7fa4ee45b
-# ╠═021bc8cb-0449-4cae-898a-b7258bf7d6ef
-# ╠═1d94e532-d99e-47e1-ab62-8b3c5692f4ee
-# ╠═89f9f774-b1af-444c-bbba-059cdfe278e5
-# ╠═bb2ec2cc-4e82-42c6-a0a4-f2abedfaf2ce
-# ╠═0b1aab30-6042-4d59-bfef-e1ed7b17082e
-# ╠═c0459b64-2393-45dd-aac0-9d193866134a

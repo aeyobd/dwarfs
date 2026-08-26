@@ -20,3 +20,10 @@ and q3c_radial_query(ra, dec, 209.3, 26.8, 6)
 
 SELECT * FROM delve_dr3.coadd_objects
 where q3c_radial_query(ra, dec, 209.3, 26.8, 2)
+
+
+
+
+### Gaia
+for the Gaia data, we simply select a rectangle near bootes III by taking all stars within 10 deg of the ra and dec of bootes III (209.3, 26.8). This file makes gaiadr3_10deg.vot
+

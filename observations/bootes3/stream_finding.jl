@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.23
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -45,6 +45,11 @@ import StatsBase: median, mad, std
 
 # ╔═╡ 6cd21893-a5f3-4f8a-8036-82f455c0fde8
 FIGDIR = "./figures"
+
+# ╔═╡ 1085fda8-4461-4868-a6de-089f9bc3bc20
+module Utils
+	include("delve_utils.jl")
+end
 
 # ╔═╡ 6c28b525-dd73-4a6b-8deb-933e1d76ab31
 stars = read_fits("samples/delve_matched_filter.fits")
@@ -159,6 +164,9 @@ The left plot below scatter stars, with markersize weighted by the satellite lik
 
 The bottom two are identical, except showing the prefered direction of the example stream in orange
 """
+
+# ╔═╡ 2ced7b32-e365-4f78-b5de-fa821f999651
+
 
 # ╔═╡ 49d1d9c0-d350-465e-a129-23ac468a5438
 let
@@ -391,6 +399,7 @@ end
 # ╠═e1911072-a189-4577-a817-d9ffadd0afa8
 # ╠═6cd21893-a5f3-4f8a-8036-82f455c0fde8
 # ╠═f3c25159-2321-4265-8a43-3c93ee75a5e1
+# ╠═1085fda8-4461-4868-a6de-089f9bc3bc20
 # ╠═6c28b525-dd73-4a6b-8deb-933e1d76ab31
 # ╠═9903762b-0cb9-408d-aa84-d0ee4c924f1b
 # ╠═477c460e-bd11-49a6-8105-708471845fd4
@@ -398,7 +407,7 @@ end
 # ╠═455e1f2a-bb73-4f89-9134-986d34cf0e84
 # ╠═23e8fe64-1fdb-47bb-8ed2-5db7845201df
 # ╠═5f343cf5-29db-48e0-863c-cb7a6a2d7209
-# ╠═cf204b42-19cc-4ac6-8e9e-a1dc41ddaf03
+# ╟─cf204b42-19cc-4ac6-8e9e-a1dc41ddaf03
 # ╠═579d69fc-1938-4fb0-89f6-bbef01c8a1e6
 # ╠═fcb870e5-d831-4398-8754-932f1fe456eb
 # ╠═83ad8ecc-b8bd-4f79-9380-393d72a2b612
@@ -413,6 +422,7 @@ end
 # ╠═0dfaea3d-8068-4a36-8a84-a2e5cbc79e51
 # ╠═5a80f035-7e11-4cc1-8a8d-c92843995c86
 # ╟─266493ce-8b6b-49b5-9a97-0fa233523aa0
+# ╠═2ced7b32-e365-4f78-b5de-fa821f999651
 # ╠═49d1d9c0-d350-465e-a129-23ac468a5438
 # ╠═afd1f0d3-fc0a-446f-ab5c-52d9f5776145
 # ╟─d02597d7-95e0-40fc-bb2d-57cfc1a1d008

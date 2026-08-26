@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -18,6 +18,9 @@ end
 
 # ╔═╡ f5c22abc-2634-4774-8516-fbd07aa690aa
 include("./paper_style.jl")
+
+# ╔═╡ b60097ac-10c3-48f3-bed9-219fd9cc8522
+model = "fiducial"
 
 # ╔═╡ bf49209c-fbfc-4439-a7d8-cfad5ceba8cc
 import TOML
@@ -39,7 +42,7 @@ md"""
 CairoMakie.activate!(type=:png)
 
 # ╔═╡ b9600d93-5946-4380-a2ae-9b5f673bbaf5
-modelname = joinpath(modelnames["fiducial"][1:2]...)
+modelname = joinpath(modelnames[model][1:2]...)
 
 # ╔═╡ 0f71807d-d698-4164-9f30-49af8dd8ba55
 point_orbit = TOML.parsefile(joinpath(ENV["DWARFS_ROOT"], "simulations", modelname, "orbit.toml"))
@@ -48,13 +51,7 @@ point_orbit = TOML.parsefile(joinpath(ENV["DWARFS_ROOT"], "simulations", modelna
 pos_final = LilGuys.position(LilGuys.transform(Galactocentric, ICRS(point_orbit)))
 
 # ╔═╡ 4adea59d-a467-4b64-a7f3-e1444c2b35c0
-starsname =	modelnames["fiducial"][3]
-
-# ╔═╡ 32db23d9-7959-41ac-aff4-b63df5e4b94a
-figname = "boo3"
-
-# ╔═╡ 21d0e542-08ea-4f56-a07d-f1a8e7e69019
-figtitle = ""
+starsname =	modelnames[model][3]
 
 # ╔═╡ df61eda6-6d70-4ce4-8f6b-6936dc12283d
 stars = LilGuys.read_hdf5_table(joinpath(ENV["DWARFS_ROOT"], "analysis", modelname, "../stars", starsname, "probabilities_stars.hdf5"))
@@ -179,6 +176,9 @@ end
 # ╔═╡ 72493e30-56eb-4766-a7f5-b089edb2921b
 light_grey = RGBAf(0.8, 0.8, 0.8)
 
+# ╔═╡ ae1e004b-4f48-48c4-afd4-ab19ad22094a
+figname = model
+
 # ╔═╡ f251ed8f-c908-47b8-96ca-174ecc73f30f
 let
 
@@ -221,6 +221,7 @@ let
 end
 
 # ╔═╡ Cell order:
+# ╠═b60097ac-10c3-48f3-bed9-219fd9cc8522
 # ╠═0125bdd2-f9db-11ef-3d22-63d25909a69a
 # ╠═bf49209c-fbfc-4439-a7d8-cfad5ceba8cc
 # ╠═f5c22abc-2634-4774-8516-fbd07aa690aa
@@ -232,8 +233,6 @@ end
 # ╠═5eaf3b50-886e-47ac-9a7c-80d693bc3c17
 # ╠═b9600d93-5946-4380-a2ae-9b5f673bbaf5
 # ╠═4adea59d-a467-4b64-a7f3-e1444c2b35c0
-# ╠═32db23d9-7959-41ac-aff4-b63df5e4b94a
-# ╠═21d0e542-08ea-4f56-a07d-f1a8e7e69019
 # ╠═3c032178-8d48-4f9c-bcec-9bf704718ea9
 # ╠═df61eda6-6d70-4ce4-8f6b-6936dc12283d
 # ╠═a3be2d61-98eb-4037-afb4-4155ba24cc21
@@ -257,4 +256,5 @@ end
 # ╠═f3da6ca5-e988-4f6b-8efa-18fe32887dab
 # ╠═2c745440-049c-4a15-b4ca-ade29b9e69db
 # ╠═72493e30-56eb-4766-a7f5-b089edb2921b
+# ╠═ae1e004b-4f48-48c4-afd4-ab19ad22094a
 # ╠═f251ed8f-c908-47b8-96ca-174ecc73f30f

@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -45,7 +45,7 @@ module OrbitUtils
 end
 
 # ╔═╡ 4c70700e-a8dd-4585-b31d-598f05d615e8
-import .OrbitUtils: axes_xyz_flat, plot_xyz!, plot_rt!, plot_rt_today!
+import .OrbitUtils: plot_rt!, plot_rt_today!
 
 # ╔═╡ a7111062-b025-43a9-bdb1-aee08deb60e9
 CairoMakie.activate!(type=:png, px_per_unit=2)
@@ -149,9 +149,6 @@ sw = @lift $(theme(:linewidth)) / 2
 # ╔═╡ 086494a3-a1d4-4558-bd1f-7ad3a3f21562
 kwargs_best = (; colorrange=(1, length(example_orbits)), linestyle=:solid, time_min=t_min)
 
-# ╔═╡ 833502cb-a187-4f14-8982-4ec9b215639f
-kwargs_best_lmc = (; color=:black, label="N-body: MW+LMC", linestyle=:dot, rasterize=rasterize, plot_today=false, time_min=t_min)
-
 # ╔═╡ 2a088b35-a974-4510-bd31-bdf25b0f781b
 labels = OrderedDict(
 	"peri_1.5" => "1.5",
@@ -203,7 +200,7 @@ let
 	Legend(fig[2, :], ax_xy, "pericentre / kpc", tellwidth=false, tellheight=true, nbanks=6)
 	resize_to_layout!(fig)
 
-	@savefig "boo3_orbits"
+	@savefig "orbits"
 	fig
 
 end
@@ -235,6 +232,5 @@ end
 # ╠═59bb1f11-987d-4e2f-bb07-6905cd09a3f2
 # ╠═123584a9-e9b4-4c48-acb5-655bd60aaeb6
 # ╠═086494a3-a1d4-4558-bd1f-7ad3a3f21562
-# ╠═833502cb-a187-4f14-8982-4ec9b215639f
 # ╠═2a088b35-a974-4510-bd31-bdf25b0f781b
 # ╠═9340b2c1-bf46-4959-8d48-9117926bbc1f
