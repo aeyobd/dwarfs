@@ -153,15 +153,15 @@ Our paper is organized as follows.  Section~\ref{sec:gaia}  describes the densit
         Sculptor (orange squares), Ursa Minor (green triangles), and other
         classical dwarfs (blue lines, see text for the list of dSphs included)
         compared to 2D exponential (solid black
-        line) and Plummer density profiles (dashed black line).  The top panel
-        has the same $x$-axis as the bottom panel. Bottom: The residual density
-        profiles when subtracting a 2D exponential.
-        Notes:
-        We calculate the density profiles from \jj{} candidates with membership probabilities $P_\text{sat} > 0.2$. Density profiles are plotted as a function of the elliptical radius ($R_\text{ell}$, see equation~\ref{eq:r_ell})
-        scaled to the half-light radius ($R_h$) used in \citet{MV2020a} for each dwarf, and the
-         stellar density scaled to the density at half-light
-        radius $(\Sigma_h)$. We use bins of 0.05 dex width in $\log R$.
-        \textbf{rewrite.}
+        line) and Plummer density profiles (dashed black line). 
+        Density profiles are plotted as a function of the elliptical radius
+        ($R_\text{ell}$, see equation~\ref{eq:r_ell}) scaled to the half-light
+        radii ($R_h$) from \citet{MV2020a}, and surface density
+        ($\Sigma$), scaled to the density at half-light radius $(\Sigma_h)$.
+        Bottom: The residual density profiles when subtracting a 2D exponential.
+        Note: We calculate the density profiles from \jj{} candidates with membership
+        probabilities $P_\text{sat} > 0.2$.  We use bins of 0.05 dex
+        width in $\log R$.
     }
 
     \label{fig:observed_density_profiles}
@@ -520,7 +520,7 @@ Note that the stellar component is about $10\times$ more compact than the dark m
     \caption{
         Point-mass orbits of Scl (left) and UMi (right) in the  MW-only potential (light blue lines) and the MW+LMC
         potential (light orange lines). Black lines show the orbits of our N-body runs, and
-        the green dashed line shows the LMC trajectory. The top panels show orbits in the $y$--$z$ plane, and the bottom panels show orbits in terms of Galactocentric radius and time.
+        the green dashed line shows the LMC trajectory. The top panels show orbits in the $y$--$z$ plane, and the bottom panels show orbits in terms of Galactocentric radius ($r_\text{Galcen}$) and time.
 }
 
     \label{fig:orbits}
@@ -627,7 +627,7 @@ For simplicity, we assume Scl and UMi have not experienced pericentric passages 
 \begin{figure}
     \centering
     \includegraphics[scale=1]{rho_mean_pericentre.pdf}
-    \caption{The mean density enclosed within the half-light radius versus pericentric distance for classical Milky Way dwarf spheroidal galaxies in a MW-only (filled circles) and MW+LMC potential (empty circles). The black line represents 3 times the enclosed density of the Milky Way, below which the Jacobi radius would be within a satellite's half-light radius, making it  vulnerable to disruption. Only Sagittarius, Crater II, and Antlia II fall in the region of likely tidal disruption. 
+    \caption{The mean density enclosed within the half-light radius ($\bar \rho_h$) versus pericentric distance for classical Milky Way dwarf spheroidal galaxies in a MW-only (filled circles) and MW+LMC potential (empty circles). The black line represents 3 times the enclosed density of the Milky Way, below which the Jacobi radius would be within a satellite's half-light radius, making it  vulnerable to disruption. Only Sagittarius, Crater II, and Antlia II fall in the region of likely tidal disruption. 
     }
     \label{fig:classical_jacobi}
 \end{figure}
@@ -911,7 +911,7 @@ While we have presented the above algorithm for one specific case, we have found
     \includegraphics[scale=1]{action_corrections.pdf}
     \caption{The evolution of initial actions (left) and relative angle variables (right) over time for each iteration of the simulation for Ursa Minor for $r$ (top row), $z$ (middle row), and $\phi$ (bottom row). 
     Each colored line shows the value of the action/angle over time from the initial conditions to the present day, scaled arbitrarily in the $x$-axis (representing time). The black arrows show the adjustments made to the initial conditions of the next simulations based on the final deviation. 
-    The angle variables are relative to the expected evolution of the actions for the target point-particle orbit ($\Delta \theta_a(t) = \Omega_a\, t$).
+    The angle variables are relative to the expected evolution of the actions for the target point-particle orbit ($\theta_{a,\text{N-body}} - \theta_{a, \text{point particle}} =\theta_a -  \Omega_a\, t$).
     The suffixes -mr and -hr indicate that the model was run with $10^6$ or $10^7$ particles instead of $10^5$ (see also Table~\ref{tbl:action_shifts}).
     }
     \label{fig:action_corrections}
@@ -939,7 +939,7 @@ In each case, the tidal evolution is similar. The final halo reaches a similar m
 \begin{figure}
     \centering
     \includegraphics[scale=1]{extra_tidal_tracks.pdf}
-    \caption{The tidal tracks for Scl models in the MW-only potential with alternate initial dark matter structure. We include the model from the main text (fiducial), a model with a heavier, more diffuse halo (heavy NFW), a model containing a dark matter core (cored), and a model with radial velocity anisotropy (anisotropic).}
+    \caption{The tidal tracks for Scl models in the MW-only potential with alternate initial dark matter structure. The left panel shows the evolution of bound mass ($M_\text{bound}$) over time and the right panel shows $\vmax$ versus $\rmax$. We include the model from the main text (fiducial), a model with a heavier, more diffuse halo (heavy NFW), a model containing a dark matter core (cored), and a model with radial velocity anisotropy (anisotropic).}
     \label{fig:extra_tracks}
 \end{figure}
 
