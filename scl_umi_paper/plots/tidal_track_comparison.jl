@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -59,25 +59,25 @@ function compare_boundmass(modelnames; legend_position=:rb)
 
 	ax_boundmass_time = Axis(fig[1,1], 
 		xlabel = "simulation time / Gyr",
-		ylabel = L"log bound mass / $10^{10}\,\textrm{M}_\odot$",
+		ylabel = L"\log_{10}(M_\text{bound}\ /\ \textrm{M}_\odot)",
 	)
 	
 	for (label, modelname) in modelnames
 		df = get_scalars(modelname)
 
-		y = df.bound_mass .|> log10	
+		y = df.bound_mass * M2MSUN .|> log10	
 		lines!(df.time * T2GYR, y, label=label, joinstyle=:miter)
 	end
 
 
 	ax_rmax_vmax = Axis(fig[1,2], 
-		xlabel = L"$r_\textrm{max}$ / kpc",
+		xlabel = L"$r_\textrm{max}\ /\ \text{kpc}$",
 		xscale = log10,
 		xticks=[1; 2:1:8],
 		xminorticks=[1:0.1:2; 2:0.5:8],
 		yticks=10:5:60,
 		yminorticks=10:1:60,
-		ylabel = L"$\textrm{v}_\textrm{max}$ / km\,s$^{-1}$",
+		ylabel = L"$\textrm{v}_\textrm{max}\ /\ \text{km\,s}^{-1}$",
 		yscale = log10
 	)
 
