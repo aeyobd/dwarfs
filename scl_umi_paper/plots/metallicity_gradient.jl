@@ -291,7 +291,7 @@ color_j24 = :black
 
 # ╔═╡ 8bbf2aa6-0804-4f18-b5e6-4b919635663e
 function plot_median_profile(gs, df, prof_obs)
-	ax = Axis(gs, xlabel = "log R / arcmin", ylabel = L"log $\Sigma_\star$ / arcmin$^{-2}$")
+	ax = Axis(gs, xlabel = "log R / arcmin", ylabel = L"$\log_{10}(\Sigma_\star\ /\ \text{arcmin}^{-2})$")
 	
 	errorscatter!(prof_obs.log_R, (prof_obs.log_Sigma), yerror=error_interval.(prof_obs.log_Sigma), color=color_j24, markersize=4, marker=:rect)
 
@@ -322,7 +322,7 @@ end
 
 # ╔═╡ c2b44dcf-cc5e-4630-b4c7-46fcb1725b66
 let
-	fig = Figure(size=(10/3, 4) .* 72)
+	fig = Figure(size=(10/3, 5) .* 72)
 
 	ax_scl_dens = plot_median_profile(fig[1, 1], fit_scl,Utils.load_expected_density_profile("sculptor") )
 
@@ -361,7 +361,7 @@ let
 	# vlines!(r_trans_umi, color=COLORS[2], linewidth=theme(:linewidth)[]/2)
 
 	
-	ax_umi = Axis(fig[2,2], ylabel="[Fe/H]", xlabel=L"$\log\, R_\textrm{ell}$ / arcmin")
+	ax_umi = Axis(fig[2,2], ylabel="[Fe/H]", xlabel=L"$\log_{10}(R_\textrm{ell}\ /\  \textrm{arcmin})$")
 	for study in ["p+20", "apogee", "S+23"]
 		df = metals_umi[metals_umi.study .== study, :]
 		scatter!(log10.(df.R_ell), df.fe_h, markersize=2; label=study, styles[study]...)
@@ -378,7 +378,7 @@ let
 	xlims!(-0.5, 2.2)
 	ax_umi.yticks = -3:1:-1
 
-	ax_scl_sigma = Axis(fig[3,1], xlabel=L"$\log\, R_\textrm{ell}$ / arcmin", ylabel=L"$\sigma_\textrm{v, los}$ / km s$^{-1}$")
+	ax_scl_sigma = Axis(fig[3,1], xlabel=L"$\log_{10}(R_\textrm{ell}\ /\  \textrm{arcmin})$", ylabel=L"$\sigma_\textrm{v}\ /\ \text{km s}^{-1}$")
 
 	plot_σv_obs!("sculptor")
 	plot_mixture_sigma!(fit_scl, halo_scl, "sculptor", plot_components=true)
@@ -388,7 +388,7 @@ let
 
 
 
-	ax_umi_sigma = Axis(fig[3,2] ,xlabel=L"$\log\, R_\textrm{ell}$ / arcmin")
+	ax_umi_sigma = Axis(fig[3,2], xlabel=L"$\log_{10}(R_\textrm{ell}\ /\  \textrm{arcmin})$")
 	ax_umi_sigma.ylabel = ""
 	ax_umi_sigma.yticklabelsvisible = false
 
@@ -411,8 +411,8 @@ let
 	hidexdecorations!(ax_umi_dens, ticks=false, minorticks=false)
 	hidexdecorations!(ax_umi, ticks=false, minorticks=false)
 
-	rowgap!(fig.layout, 0)
-	colgap!(fig.layout, 0)
+	rowgap!(fig.layout, 5)
+	colgap!(fig.layout, 5)
 
 	# rowsize!(fig.layout, 1, Aspect(1, 1))
 	# rowsize!(fig.layout, 2, Aspect(1, 1))

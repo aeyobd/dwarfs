@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -25,6 +25,9 @@ include("paper_style.jl")
 
 # ╔═╡ 88b25ecb-99a4-4176-b1b7-c4cec818cc16
 import Agama
+
+# ╔═╡ 2e1c5867-6bd6-49df-8ed1-85d034a1f373
+FIGDIR = "figures"
 
 # ╔═╡ 4f8ee02f-10f4-43c3-aa0d-f279cec5615d
 simsdir = ENV["DWARFS_SIMS"]
@@ -136,9 +139,6 @@ function get_action_angle_ini(modelname)
 
 	return actions, angles
 end
-
-# ╔═╡ 2e1c5867-6bd6-49df-8ed1-85d034a1f373
-FIGDIR = "figures"
 
 # ╔═╡ b4ffad22-96d0-414c-8629-d57c770f7903
 md"""
@@ -323,7 +323,7 @@ let
 				  xticks = model_offsets,
 				  xtickformat = l -> model_labels,
 				  xminorticksvisible=false,
-				  ylabel = L"$J_%$(coord)$ / kpc km s$^{-1}$",
+				  ylabel = L"$J_%$(coord)\ / \ \left[\text{kpc km s}^{-1}\right]$",
 				 )
 		
 		hlines!(ax, target_actions[1][j], color=:black, label="target value", linewidth=lw/2)

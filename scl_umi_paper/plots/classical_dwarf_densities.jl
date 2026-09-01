@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -136,7 +136,7 @@ let
 	hideydecorations!()
 	
 	ax = Axis(fig[1,1], 
-		ylabel = L"\log\,\Sigma\ / \ \Sigma_h",
+		ylabel = L"\log_{10}(\Sigma\ / \ \Sigma_h)",
 		xticks = -2:1:1,
 		limits=(xlims, (-4.2, 1.1)),
 		xaxisposition=:bottom,
@@ -168,8 +168,8 @@ let
 
 	# residuals
 	ax_res = Axis(fig[2,1], 
-		ylabel = L"\Delta \log\,\Sigma",
-		xlabel = L"\log\,R_\textrm{ell}\ / \ R_h",
+		ylabel = L"\log_{10}(\Sigma\ / \ \Sigma_\text{exp})",
+		xlabel = L"\log_{10}(R_\textrm{ell}\ / \ R_h)",
 		xticks = -2:1:1,
 		limits=(-1.5, 1, -1.2, 2.2)
 	)

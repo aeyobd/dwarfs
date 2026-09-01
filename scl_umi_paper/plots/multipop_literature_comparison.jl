@@ -62,7 +62,7 @@ md"""
 
 # ╔═╡ d29b3b14-347c-41b5-89f4-e65af22a438c
 function plot_obs_profile(gs, prof_obs; label="observed")
-	ax = Axis(gs, xlabel = L"$\log(R_\textrm{ell}$ / arcmin$)$", ylabel = L"$\log(\Sigma_\star\ /\ \textrm{arcmin}^{-2})$",
+	ax = Axis(gs, xlabel = L"$\log_{10}(R_\textrm{ell}$ / arcmin$)$", ylabel = L"$\log_{10}(\Sigma_\star\ /\ \textrm{arcmin}^{-2})$",
 			 yticks = -6:2:2,)
 	
 	errorscatter!(prof_obs.log_R, (prof_obs.log_Sigma), yerror=error_interval.(prof_obs.log_Sigma), color=:black, markersize=4, marker=:rect, label=label)
@@ -231,7 +231,7 @@ let
 	rowgap!(fig.layout, 5)
 	colgap!(fig.layout, 5)
 
-	Label(fig[:, 0],  L"$\log(\Sigma_\star$ / arcmin$^{-2})$", rotation=π/2)
+	Label(fig[:, 0],  L"$\log_{10}(\Sigma_\star\ /\ \text{arcmin}^{-2})$", rotation=π/2)
 
 	@savefig "decomposition_comparison"
 	fig

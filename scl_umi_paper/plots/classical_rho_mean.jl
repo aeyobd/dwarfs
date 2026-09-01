@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -230,7 +230,7 @@ let
 	fig = Figure()
 	ax = Axis(fig[1, 1],
 			 xlabel = "pericentre / kpc",
-			 ylabel = L"$\bar{\rho}_h$ / $\textrm{M}_\odot\,\textrm{kpc}^{-3}$", yscale=log10, 
+			 ylabel = L"$\bar{\rho}_h\ / \ \left[\textrm{M}_\odot\,\textrm{kpc}^{-3}\right]$", yscale=log10, 
 			  xscale = log10,
 			  xticks = [10, 30, 100, 130],
 			  xminorticks = 10:10:150,
