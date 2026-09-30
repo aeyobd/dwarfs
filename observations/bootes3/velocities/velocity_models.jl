@@ -252,6 +252,9 @@ model_gradient = RVUtils.model_vel_gradient(memb_stars.vz, memb_stars.vz_err, me
 # ╔═╡ b85ef69a-103d-4e08-84ea-cdcbf65ad94c
 samples_gradient = sample(model_gradient, sampler, MCMCThreads(), n_samples, n_threads)
 
+# ╔═╡ fd5b8ec9-b9f3-4a20-b0af-cf9aa9d3905e
+@savefig "gradient_corner" pairplot(df_gradient[:, [:μ, :σ, :A, :B]])
+
 # ╔═╡ d6b46b49-c11b-417b-89c8-c8d501000328
 df_gradient = let
 	df = DataFrame(samples_gradient)
@@ -262,9 +265,6 @@ df_gradient = let
 
 	df
 end
-
-# ╔═╡ fd5b8ec9-b9f3-4a20-b0af-cf9aa9d3905e
-@savefig "gradient_corner" pairplot(df_gradient[:, [:μ, :σ, :A, :B]])
 
 # ╔═╡ 3f102a8b-06e9-49be-9b80-dd56dc24dd1b
 @savefig "gradient_cyl_corner" pairplot(df_gradient[:, [:μ, :σ, :r_grad, :Θ_grad]])
@@ -290,23 +290,6 @@ summary_gradient = RVUtils.summarize(samples_gradient)
 # ╔═╡ 8cf7f467-dce1-4a79-b9ea-88080bbe18bf
 Turing.summarystats(samples_gradient)
 
-# ╔═╡ 2235ef70-9cfd-46a0-a084-d0befca8bc5c
-md"""
-code below validates induced PM gradient (should be approx 2).
-"""
-
-# ╔═╡ d76aeb1d-e2c1-4082-9737-16b53307624b
-θ_m = median(df_gradient.Θ_grad)
-
-# ╔═╡ ee8c24ea-86ad-4846-9fec-9005d55fb062
-xi_rot, eta_rot = lguys.to_orbit_coords(memb_stars.ra, memb_stars.dec, obs_properties["ra"], obs_properties["dec"], θ_m) .* 60
-
-# ╔═╡ 16666018-5329-4c6e-b8d7-27d6d6142965
-icrs0 = lguys.ICRS(obs_properties)
-
-# ╔═╡ b2404406-7670-4092-ac52-bc7e12c39289
-vec_pm = LilGuys.pm2kms.([icrs0.pmra, icrs0.pmdec], icrs0.distance) /(180/π)
-
 # ╔═╡ fc8b93ae-8d33-4de5-86ac-6c72a48129ba
 @savefig "v_gradient_derived" let
 	fig = Figure()
@@ -328,6 +311,23 @@ vec_pm = LilGuys.pm2kms.([icrs0.pmra, icrs0.pmdec], icrs0.distance) /(180/π)
 
 	fig
 end
+
+# ╔═╡ 2235ef70-9cfd-46a0-a084-d0befca8bc5c
+md"""
+code below validates induced PM gradient (should be approx 2).
+"""
+
+# ╔═╡ d76aeb1d-e2c1-4082-9737-16b53307624b
+θ_m = median(df_gradient.Θ_grad)
+
+# ╔═╡ ee8c24ea-86ad-4846-9fec-9005d55fb062
+xi_rot, eta_rot = lguys.to_orbit_coords(memb_stars.ra, memb_stars.dec, obs_properties["ra"], obs_properties["dec"], θ_m) .* 60
+
+# ╔═╡ 16666018-5329-4c6e-b8d7-27d6d6142965
+icrs0 = lguys.ICRS(obs_properties)
+
+# ╔═╡ b2404406-7670-4092-ac52-bc7e12c39289
+vec_pm = LilGuys.pm2kms.([icrs0.pmra, icrs0.pmdec], icrs0.distance) /(180/π)
 
 # ╔═╡ 58ba58b3-34c8-4ba8-bb63-90338269f7e4
 lguys.transform(ICRS, lguys.GSR(ra=icrs0.ra + 2/vec_pm[1] *cos(icrs0.dec), dec=icrs0.dec + 2/vec_pm[2], distance=icrs0.distance, radial_velocity=0)).radial_velocity  .- Δv_gsr

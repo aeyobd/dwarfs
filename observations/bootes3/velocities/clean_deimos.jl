@@ -91,8 +91,8 @@ header = [
 "e_ewnai",
 "ewcat",
 "e_ewcat",
-"feh",
-"feh_err",
+"FE_H",
+"FE_H_err",
 "ewca1",
 "ewca2",
 "ewca3",
@@ -129,19 +129,6 @@ j24 = read_fits("$data_dir/j24_2c.fits")
 
 # ╔═╡ 2c4eabb0-3af9-4b6f-b15d-9ed3b4290040
 xmatch_max = 2.0
-
-# ╔═╡ 0ed1ac33-0537-4838-ae0b-200be73c501c
-md"""
-Depends on:
-- `../data/j24_2c.fits`
-- `../observed_properties.toml`
-- `../data/deimos_velocities.txt`
-Creates:
-- `processed/rv_deimos.fits`
-- `processed/mcmc_summary_uncorrected_spencer+18.csv`
-
-xmatch by nearest star within $xmatch_max arcmin.
-"""
 
 # ╔═╡ d321c481-0ceb-4e3b-b5fc-12af735155e3
 filt_xmatch, idx_xmatch = RVUtils.xmatch(boo3_deimos, j24, xmatch_max)
@@ -234,7 +221,7 @@ md"""
 """
 
 # ╔═╡ cee182e1-5545-4b86-9152-b288a9b11d86
-hist(boo3_deimos.SN)
+hist(boo3_deimos.sn)
 
 # ╔═╡ c0c02bce-e0f9-4fa0-bba6-a5360a825e23
 xmatch_dists = lguys.angular_distance.(df_out.ra, df_out.dec, j24.ra[idx_xmatch], j24.dec[idx_xmatch]) * 60^2
@@ -291,7 +278,6 @@ end
 
 # ╔═╡ Cell order:
 # ╟─811c5da0-7e70-4393-b59d-c0fdb89523ca
-# ╠═0ed1ac33-0537-4838-ae0b-200be73c501c
 # ╠═04bbc735-e0b4-4f0a-9a83-e50c8b923caf
 # ╠═9e9ba645-b780-4afa-b305-a2b1d8a97220
 # ╠═2f5ca80c-d98d-45cc-a661-834002b620f6
@@ -304,7 +290,7 @@ end
 # ╠═9a20ce08-79ce-4e23-ac4d-1c0af8de6ea7
 # ╠═3e0eb6d1-6be4-41ec-98a5-5e9167506e61
 # ╟─c470c2b9-093d-42ab-b96d-9dac231ccabc
-# ╠═cd420ec2-3a6b-4662-8d15-b592497a25ba
+# ╟─cd420ec2-3a6b-4662-8d15-b592497a25ba
 # ╠═d6a2ebb4-f125-4f28-9009-fc67d5dda5a1
 # ╠═d5e1fc38-9b93-4024-9259-c9253914c72a
 # ╠═0137b308-f0c6-4e73-afa6-346797b6f304

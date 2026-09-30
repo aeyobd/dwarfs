@@ -78,10 +78,11 @@ geha_all = let
 	df = read_fits("processed/rv_deimos.fits")
 	filt = df.system .== Ref("Boo3")
 	filt .&= .!ismissing.(df.source_id )
-	filt .&= df.pmem_novar .== (df.pmem .> 0.5)
+	df[!, :F_scatter] = df.pmem_novar .== (df.pmem .> 0.5)
 	filt .&= df.RV_err .> 0
-	df[!, "RV_sigma"] .= 0
-	df[!, "RV_count"] .= 1
+	# df[!, "RV_sigma"] .= df.hrv_chi2
+	df[!, :RV_sigma] .= 0
+	df[!, "RV_count"] .= df.nexp
 	df[filt, :]
 end
 
@@ -157,6 +158,9 @@ md"""
 # ╔═╡ f505b96f-d134-4b9f-a63c-b275f16be5d6
 @assert length(geha_all.source_id) == sum(.!ismissing.(rv_meas.RV_geha26))
 
+# ╔═╡ 7978983e-95fd-490b-9436-a5f618cfe303
+length(geha_all.source_id), sum(.!ismissing.(rv_meas.RV_geha26))
+
 # ╔═╡ 8862360f-0888-4d3c-8ae0-6274c32d1818
 md"""
 - double check that the F_match corresponds to actual kept xmatches
@@ -185,6 +189,9 @@ md"""
 # write data
 """
 
+# ╔═╡ 9821b02c-b2e1-4258-b2d7-7e6d97d4188e
+unique(rv_meas.fe_h_li26)
+
 # ╔═╡ 615f05fb-4907-40bc-9251-3065f565929b
 let
 	filename = "processed/rv_combined.fits"
@@ -193,6 +200,21 @@ let
 	end
 	rv_meas[!, :F_scatter] .= true
 	rv_meas[!, :F_match] .= true
+	
+	rv_meas[!, :FE_H] .= NaN
+	rv_meas[!, :FE_H_err] .= NaN
+
+	# add Li Fe/H
+	filt = .!ismissing.(rv_meas.fe_h_li26)
+	rv_meas[filt, :FE_H] = rv_meas.fe_h_li26[filt]
+	rv_meas[filt, :FE_H_err] = rv_meas.fe_h_err_li26[filt]
+
+	# add Geha's Fe/H
+	filt = .!ismissing.(rv_meas.FE_H_geha26)
+	rv_meas[filt, :FE_H] = rv_meas.FE_H_geha26[filt]
+	rv_meas[filt, :FE_H_err] = rv_meas.FE_H_err_geha26[filt]
+
+
 	write_fits(filename, rv_meas)
 	@info "wrote data"
 end
@@ -534,6 +556,7 @@ end
 # ╟─8f243944-3d0b-48ce-9f90-8d448c089239
 # ╠═ab49efb3-2ab7-47d0-a3a5-a342c789aa9b
 # ╠═f505b96f-d134-4b9f-a63c-b275f16be5d6
+# ╠═7978983e-95fd-490b-9436-a5f618cfe303
 # ╟─8862360f-0888-4d3c-8ae0-6274c32d1818
 # ╠═de762a39-b430-4452-ba87-8b8cf1ad9852
 # ╟─04ff1abd-c584-41de-8c83-7503482c3731
@@ -541,6 +564,7 @@ end
 # ╠═bebba70b-3d89-48a6-9fe8-53ca4428f241
 # ╠═103f7c18-fefa-4d3c-a1b2-3324cc2239d3
 # ╟─db3177e7-7132-4f62-846a-f4416a804009
+# ╠═9821b02c-b2e1-4258-b2d7-7e6d97d4188e
 # ╠═615f05fb-4907-40bc-9251-3065f565929b
 # ╟─23d894e1-d976-45d0-bacb-286cc0d6915c
 # ╠═ad832280-d456-411d-9199-47a1a2909c79
