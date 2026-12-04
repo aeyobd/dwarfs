@@ -177,15 +177,6 @@ scatter(nonmemb_stars.xi, nonmemb_stars.eta)
 # ╔═╡ 6493a62d-cdb7-4831-9da6-25035e3cb7c5
 scatter(memb_stars.xi, memb_stars.eta, markersize=2, alpha=0.4)
 
-# ╔═╡ 732a4a2d-963b-44a8-aa81-c008906728fe
-sum(skipmissing(memb_stars.pmem_novar .> 0.2))
-
-# ╔═╡ 1a2a5771-a6c5-4481-8c99-e82c3d50160c
-sum(skipmissing(memb_stars.P_sat_li26 .> 0.5))
-
-# ╔═╡ 3395339f-4679-4c2a-a420-319cddc64706
-sum(memb_stars.PSAT_RV .> 0.2)
-
 # ╔═╡ Cell order:
 # ╟─3ed8c28f-5908-42dc-a56b-24a9b2685a07
 # ╠═50488b8f-6886-4191-8778-af66929f1445
@@ -229,6 +220,3 @@ sum(memb_stars.PSAT_RV .> 0.2)
 # ╠═68edc01b-496e-466e-9980-83a586b0bb82
 # ╠═fb52ac04-1483-471f-a164-9bbe15464378
 # ╠═6493a62d-cdb7-4831-9da6-25035e3cb7c5
-# ╠═732a4a2d-963b-44a8-aa81-c008906728fe
-# ╠═1a2a5771-a6c5-4481-8c99-e82c3d50160c
-# ╠═3395339f-4679-4c2a-a420-319cddc64706
