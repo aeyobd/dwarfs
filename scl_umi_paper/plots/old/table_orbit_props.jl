@@ -6,7 +6,8 @@ import DataFrames: disallowmissing
 using Printf
 import Agama
 
-include("table_utils.jl")
+cd("..")
+include("../table_utils.jl")
 
 
 function calc_r_J(halo, rho_peri)

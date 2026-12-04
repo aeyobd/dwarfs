@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.3
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -26,7 +26,7 @@ md"""
 
 # ╔═╡ 50488b8f-6886-4191-8778-af66929f1445
 begin 
-	rv_file = "rv_combined.fits"
+	rv_file = "rv_desi.fits"
 	j24_sample = "1c"
 	psat_min = 0.5
 end
@@ -162,6 +162,9 @@ md"""
 # Plots
 """
 
+# ╔═╡ 463a0ffd-32cc-451a-bcef-a5e8d8d849b4
+hist(rv_meas.PSAT_RV)
+
 # ╔═╡ 081c30c7-28e9-4155-80a5-d35317ba926a
 hist(nonmemb_stars.RV)
 
@@ -221,6 +224,7 @@ sum(memb_stars.PSAT_RV .> 0.2)
 # ╠═b8ee2ea3-98aa-44c4-a309-1a356feb0686
 # ╠═b1230b9d-e3ea-4330-b7f5-e708f08db51c
 # ╟─cb3bc2ab-8ed7-493d-9868-f793fe24bc42
+# ╠═463a0ffd-32cc-451a-bcef-a5e8d8d849b4
 # ╠═081c30c7-28e9-4155-80a5-d35317ba926a
 # ╠═68edc01b-496e-466e-9980-83a586b0bb82
 # ╠═fb52ac04-1483-471f-a164-9bbe15464378

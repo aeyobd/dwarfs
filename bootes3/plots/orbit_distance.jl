@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.1
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -65,6 +65,63 @@ example_orbits = OrderedDict(
 
 # ╔═╡ 7926b9ff-b545-46db-8ceb-178f220c63af
 Ltot = radii(hcat(orbits.Lx_f, orbits.Ly_f, orbits.Lz_f)')
+
+# ╔═╡ 39b07483-17f1-4434-9ba2-0fc24fb03d9c
+LilGuys.quantile(orbits.pericentre, [0.001, 0.01, 0.16, 0.5, 0.84, 0.99, 0.999])
+
+# ╔═╡ 3ae87246-5fde-440a-813d-00c58fd3d5e1
+let
+	
+	fig = Figure()
+	
+	# dist/pericentre axis
+	ax = Axis(
+		fig[1,1],
+		xlabel = "Helio distance / kpc",
+		ylabel = "pericentre / kpc",
+		limits=(40, 58, 0, 20)
+	)
+
+	scatter!(orbits.distance, orbits.pericentre, markersize=1, alpha=0.1, color=COLORS[3])
+
+
+	fig
+end
+
+# ╔═╡ 1b652c7a-ffa2-4ebf-b543-0899e6d00f0a
+let
+	
+	fig = Figure()
+	
+	# dist/pericentre axis
+	ax = Axis(
+		fig[1,1],
+	)
+
+	scatter!(orbits.pmra, orbits.pericentre, markersize=1, alpha=0.1, color=COLORS[3])
+
+	ax = Axis(
+		fig[1,2],
+	)
+
+	scatter!(orbits.pmdec, orbits.pericentre, markersize=1, alpha=0.1, color=COLORS[3])
+
+
+ax = Axis(
+		fig[2,1],
+	)
+
+	scatter!(orbits.radial_velocity, orbits.pericentre, markersize=1, alpha=0.1, color=COLORS[3])
+
+
+
+	ax = Axis(
+		fig[2,2],
+	)
+
+	scatter!(orbits.distance, orbits.pericentre, markersize=1, alpha=0.1, color=COLORS[3])
+	fig
+end
 
 # ╔═╡ fc906c9a-8965-4758-b447-04ad7715f289
 let
@@ -146,4 +203,7 @@ end
 # ╠═3c032178-8d48-4f9c-bcec-9bf704718ea9
 # ╠═11c20d6a-041f-4e96-b365-9f8b853be5a0
 # ╠═7926b9ff-b545-46db-8ceb-178f220c63af
+# ╠═39b07483-17f1-4434-9ba2-0fc24fb03d9c
+# ╠═3ae87246-5fde-440a-813d-00c58fd3d5e1
+# ╠═1b652c7a-ffa2-4ebf-b543-0899e6d00f0a
 # ╠═fc906c9a-8965-4758-b447-04ad7715f289

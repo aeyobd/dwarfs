@@ -79,7 +79,7 @@ function main(args)
     gcs = LilGuys.transform.(Galactocentric, coords)
     df_galcen = LilGuys.to_frame(gcs)
 
-    df_all = hcat(df_props, df_icrs, df_galcen)
+    df_all = hcat(df_props, df_icrs)
 
     @info "writing properties"
     write_fits(args["output"], df_all)

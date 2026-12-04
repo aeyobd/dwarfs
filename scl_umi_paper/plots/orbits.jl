@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.1
 
 using Markdown
 using InteractiveUtils
@@ -256,6 +256,20 @@ kwargs_best = (; color=:black, label="N-body: MW-only", linestyle=:solid)
 # ╔═╡ 833502cb-a187-4f14-8982-4ec9b215639f
 kwargs_best_lmc = (; color=:black, label="N-body: MW+LMC", linestyle=:dot, rasterize=rasterize, plot_today=false)
 
+# ╔═╡ ce73179f-4b31-4472-807a-748a980ce4be
+function plot_rect!(limits)
+        x1, x2, y1, y2 = limits
+
+    x = [x1, x2, x2, x1, x1]
+    y = [y1, y1, y2, y2, y1]
+
+    lines!(x, y, color=:black)
+
+end
+
+# ╔═╡ bfe716ed-c434-4e05-88d3-5689d1673d37
+theme(:Axis)
+
 # ╔═╡ 9340b2c1-bf46-4959-8d48-9117926bbc1f
 let
 	fig = Figure(size=(7*72, 4.5*72))
@@ -284,13 +298,35 @@ let
 		yticks=0:100:400,
 	)	
 
+	inset_bounds = (-1, 0.1, 0, 100)
 	plot_rt!(ax_scl_t, orbits_scl; rasterize=rasterize, kwargs_mw_only...)
 	plot_rt!(ax_scl_t, orbits_scl_lmc; rasterize=rasterize, kwargs_mw_lmc...)
 	plot_rt_point!(ax_scl_t, best_scl; kwargs_best...)
 	plot_rt_point!(ax_scl_t, best_scl_lmc; kwargs_best_lmc...)
 	plot_rt_point!(ax_scl_t, lmc_orbit; kwargs_lmc...)
 
+	# plot_rect!(inset_bounds)
 
+
+	# ax_scl_inset = Axis(
+	# 	fig[2,1],
+	# 	width = Relative(0.3),
+	# 	height=Relative(0.4),
+	# 	halign=0.15, 
+	# 	valign=0.9,
+	# 	limits=inset_bounds,
+	# 	xticklabelsize=6, 
+	# 	yticklabelsize=6, 
+	# )	
+
+	# plot_rt!(ax_scl_inset, orbits_scl; rasterize=rasterize, kwargs_mw_only...)
+	# plot_rt!(ax_scl_inset, orbits_scl_lmc; rasterize=rasterize, kwargs_mw_lmc...)
+	# plot_rt_point!(ax_scl_inset, best_scl; kwargs_best...)
+	# plot_rt_point!(ax_scl_inset, best_scl_lmc; kwargs_best_lmc...)
+	# plot_rt_point!(ax_scl_inset, lmc_orbit; kwargs_lmc...)
+
+
+	
 	ax_umi = Axis(
 		fig[1,2], 
 		title = "Ursa Minor",
@@ -374,4 +410,6 @@ end
 # ╠═4ca15028-782c-4480-afae-258d92d5e772
 # ╠═086494a3-a1d4-4558-bd1f-7ad3a3f21562
 # ╠═833502cb-a187-4f14-8982-4ec9b215639f
+# ╠═ce73179f-4b31-4472-807a-748a980ce4be
+# ╠═bfe716ed-c434-4e05-88d3-5689d1673d37
 # ╠═9340b2c1-bf46-4959-8d48-9117926bbc1f

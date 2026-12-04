@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.3
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -234,7 +234,7 @@ md"""
 """
 
 # ╔═╡ cee182e1-5545-4b86-9152-b288a9b11d86
-hist(boo3_deimos.SN)
+hist(boo3_deimos.sn)
 
 # ╔═╡ c0c02bce-e0f9-4fa0-bba6-a5360a825e23
 xmatch_dists = lguys.angular_distance.(df_out.ra, df_out.dec, j24.ra[idx_xmatch], j24.dec[idx_xmatch]) * 60^2

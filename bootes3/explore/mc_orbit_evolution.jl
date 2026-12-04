@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -26,7 +26,7 @@ using PyFITS
 using DataFrames, Distributions
 
 # ╔═╡ f5c22abc-2634-4774-8516-fbd07aa690aa
-include("./paper_style.jl"); scale_theme_element!(:linewidth, 0.5)
+include("../paper_style.jl"); scale_theme_element!(:linewidth, 0.5)
 
 # ╔═╡ ed8867fb-ca90-4577-905d-0ad93ec37097
 import TOML
@@ -221,7 +221,7 @@ end
 function plot_mass_concentration!(; rf=1)
 	color = COLORS[8]
 
-	vs = LinRange(10, 90, 1000) / V2KMS
+	vs = LinRange(1, 90, 1000) / V2KMS
 	rs = LilGuys.Ludlow.solve_rmax.(vs)
 	xl = (LilGuys.Ludlow.solve_rmax.(vs, -σ_ludlow))
 	xh =  (LilGuys.Ludlow.solve_rmax.(vs, σ_ludlow))
@@ -274,6 +274,9 @@ function tidal_track_axis(gs)
 	)
 end
 
+# ╔═╡ 815b907d-7e6b-43a3-a822-0110187b3641
+σv = Measurement(obs_props_boo3["sigma_v"], obs_props_boo3["sigma_v_em"], obs_props_boo3["sigma_v_ep"])
+
 # ╔═╡ 7d36f094-70bc-4114-b920-3655f73dc75f
 function plot_halo_constraints(gs, der_props, halos)
 	ax = tidal_track_axis(gs)
@@ -283,9 +286,9 @@ function plot_halo_constraints(gs, der_props, halos)
 
 	plot_mass_concentration!(rf=rf)
 	R_h = der_props.R_h
-	plot_sigma_v!(7.7; x0 = 1, rf=rf, R_h=R_h)
-	plot_sigma_v!(7.7-1.5; x0 = 1, rf=rf, R_h=R_h)
-	plot_sigma_v!(7.7+2; x0 = 1, rf=rf, R_h=R_h)
+	plot_sigma_v!(σv.middle; x0 = 1, rf=rf, R_h=R_h)
+	plot_sigma_v!(σv.middle - σv.lower; x0 = 1, rf=rf, R_h=R_h)
+	plot_sigma_v!(σv.middle + σv.upper; x0 = 1, rf=rf, R_h=R_h)
 
 
 	plot_fattahi!(der_props.log_v_0, der_props.log_v_0_err)
@@ -405,6 +408,9 @@ md"""
 # MCMC samples
 """
 
+# ╔═╡ 750e047b-e578-4338-a2dd-9c8fa0b157c0
+hist(orbit_props.n_peris)
+
 # ╔═╡ 56095498-3113-46b5-afb9-2e5e2d501ff1
 α_exp_cusp = LilGuys.r_circ_max(LilGuys.ExpCusp())
 
@@ -413,21 +419,19 @@ samples = let
 	df = DataFrame()
 
 
-	N = 100_000
+	N = 10000
 	vmax = rand(Uniform(20, 35), N) / V2KMS
 
-	lc = abs.(randn(N)) * 0.1
+	lc = (randn(N)) * 0.1
 	rmax = [LilGuys.Ludlow.solve_rmax(v, c) for (v, c) in zip(vmax, lc)]
 
 	df[!, :v_circ_max] = vmax
 	df[!, :r_circ_max] = rmax
 	df[!, :delta_log_c] = lc
-
-	peri = rand(LogNormal(7, 0.3), N)
-
+	
 	df[!, :peri] = orbit_props.pericentre[1:N]
 	df[!, :t_end] = 10 * rand(N) ./ T2GYR
-	df[!, :period] = -orbit_props.period[1:N]
+	df[!, :period] = orbit_props.period[1:N]
 	df[!, :n_peri] = ceil.(df.t_end ./ df.period)
 
 	vr_end = [Rapha.rapha_final_halo(rmax[i], vmax[i], orbit_props.pericentre[i], orbit_props.apocentre[i], df.n_peri[i])
@@ -465,7 +469,6 @@ let
 
 	ylims!(10, 40)
 
-	plot_sigma_v!(15; x0 = 1, R_h=der_props_boo3.R_h)
 
 	scatter!(samples.r_circ_max, samples.v_circ_max*V2KMS, markersize=1)
 
@@ -483,15 +486,14 @@ let
 	annotation!(0, 30, der_props_boo3.R_h, 10, text=L"R_h")
 	plot_fattahi!(der_props_boo3_100Ms.log_v_0, der_props_boo3_100Ms.log_v_0_err, label="100x M⋆", shade=true)
 
-	ylims!(10, 40)
+	ylims!(3, 40)
 
-	plot_sigma_v!(15; x0 = 1, R_h=der_props_boo3.R_h)
 
 	scatter!(samples.r_circ_max, samples.v_circ_max*V2KMS, markersize=1)
 
-	p = scatter!(samples.r_circ_end, samples.v_circ_end*V2KMS, markersize=1, color=log10.(samples.peri), colorrange=(0, 1.3))
+	p = scatter!(samples.r_circ_end, samples.v_circ_end*V2KMS, markersize=1, color=(samples.peri), colorrange=(5, 15))
 
-	Colorbar(fig[1,2], p, label="log peri")
+	Colorbar(fig[1,2], p, label="peri")
 
 	@savefig "initial_halo_selection"
 	fig
@@ -689,7 +691,7 @@ let
 	annotation!(0, 30, der_props_boo3.R_h, 10, text=L"R_h")
 	plot_fattahi!(der_props_boo3_100Ms.log_v_0, der_props_boo3_100Ms.log_v_0_err, label="100x M⋆", shade=true)
 
-	ylims!(10, 40)
+	ylims!(1, 40)
 
 	plot_sigma_v!(15; x0 = 1, R_h=der_props_boo3.R_h)
 
@@ -743,6 +745,7 @@ end
 # ╠═14ceb32c-19bb-44ec-b795-c807fad60525
 # ╠═4bf130aa-7cc4-470b-bbe6-bdc86f831683
 # ╠═c66ed3b6-4d1c-43ad-ac22-eced49adc811
+# ╠═815b907d-7e6b-43a3-a822-0110187b3641
 # ╠═7d36f094-70bc-4114-b920-3655f73dc75f
 # ╠═391d2ecc-424e-4e81-adc8-0d4b03ed9a40
 # ╠═8f8eb577-5af9-4d08-ac50-77130a8fa880
@@ -757,6 +760,7 @@ end
 # ╠═273d1aae-1b1e-42b8-85e4-efdcbcd04d06
 # ╠═079fae18-072c-4a1c-b18b-016421d3efbe
 # ╠═7d1e9712-1f02-4713-a1f1-a61cebe6d741
+# ╠═750e047b-e578-4338-a2dd-9c8fa0b157c0
 # ╠═1aa9e317-2f53-43bc-af7d-9294da42b607
 # ╠═fa0b0f0b-4efe-43f4-b879-572bd3197dbb
 # ╠═a09669c6-72fd-418d-957c-ffa2f6434c07

@@ -9,13 +9,13 @@ dec = 26.68
 dec_err = 0.06
 dec_ref = "this work"
 
-distance = 46.55860935229591
-distance_em = 3.9006574721366363
-distance_ep = 4.257334903760167
-distance_modulus = 18.34
-distance_modulus_em = 0.19
-distance_modulus_ep = 0.19
-distance_ref = "Vivas+2020"
+distance = 48.52
+distance_em = 1.97
+distance_ep = 2.05
+distance_modulus = 18.43
+distance_modulus_em = 0.09
+distance_modulus_ep = 0.09
+distance_ref = "Li+2026"
 
 
 # including gaia systematic
@@ -29,14 +29,14 @@ pmdec_em = 0.02
 pmdec_ep = 0.02
 pmdec_ref = "battaglia+2022"
 
-radial_velocity = 188
-radial_velocity_em = 2
-radial_velocity_ep = 2
+radial_velocity = 190.1
+radial_velocity_em = 0.9
+radial_velocity_ep = 0.9
 radial_velocity_ref = "this work"
 
-sigma_v = 7.7
-sigma_v_em = 1.5
-sigma_v_ep = 2
+sigma_v = 4.5
+sigma_v_em = 0.8
+sigma_v_ep = 0.9
 sigma_v_ref = "this work"
 
 position_angle = 89

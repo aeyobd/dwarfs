@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.24
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -24,9 +24,6 @@ using PairPlots
 
 # ╔═╡ bd6dfd17-02ee-4855-be37-fecfdab6776f
 using LilGuys; FIGDIR = "figures"
-
-# ╔═╡ e4d5406e-ddcd-4b74-81c0-afd25f73f714
-using DataFrames
 
 # ╔═╡ 3ed8c28f-5908-42dc-a56b-24a9b2685a07
 md"""
@@ -73,12 +70,6 @@ import CSV
 
 # ╔═╡ 2a422e88-fc0d-4a89-a841-42f3c5c8dace
 import KernelDensity
-
-# ╔═╡ 72f1febc-c6ea-449a-8cec-cd0e49c4e20c
-# ╠═╡ disabled = true
-#=╠═╡
-using DataFrames
-  ╠═╡ =#
 
 # ╔═╡ 9e9ba645-b780-4afa-b305-a2b1d8a97220
 import StatsBase: quantile, mean, std, median, sem
@@ -132,11 +123,17 @@ md"""
 rv_meas = let
 	df = read_fits("processed/$rv_file")
 
-	append!(df, Dict(:RV=>190, :RV_err=>0.5), cols=:union)
-	append!(df, Dict(:RV=>190.5, :RV_err=>0.5), cols=:union)
-	append!(df, Dict(:RV=>191, :RV_err=>0.5), cols=:union)
+	idx_0 = findfirst(df.source_id .== 1450782713560551808)
+	df.RV[idx_0] = 191.6
+	# df.RV_err[idx_0] = 0.1
+	# # append!(df, Dict(:RV=>191.6, :RV_err=>0.1), cols=:union)
+	# append!(df, Dict(:RV=>191.1, :RV_err=>0.1), cols=:union)
+	# append!(df, Dict(:RV=>190.2, :RV_err=>0.2), cols=:union)
 	df
 end
+
+# ╔═╡ 252c3b05-581a-418a-a511-b085c322ebf2
+1258541764098047104 ∈ rv_meas.source_id[.!ismissing.(rv_meas.source_id)]
 
 # ╔═╡ 236e3900-4c55-49c0-ad5d-eaa06d292c5c
 if :PSAT_RV ∈ names(rv_meas)
@@ -225,6 +222,17 @@ end
 # ╔═╡ 6dd003db-bd29-4872-94f2-445f5c4536ba
 stephist(Float64.(memb_stars.vz), bins=9, normalization=:pdf)
 
+# ╔═╡ 72f1febc-c6ea-449a-8cec-cd0e49c4e20c
+# ╠═╡ disabled = true
+#=╠═╡
+using DataFrames
+  ╠═╡ =#
+
+# ╔═╡ e4d5406e-ddcd-4b74-81c0-afd25f73f714
+#=╠═╡
+using DataFrames
+  ╠═╡ =#
+
 # ╔═╡ Cell order:
 # ╟─3ed8c28f-5908-42dc-a56b-24a9b2685a07
 # ╠═428c3d92-e49c-426e-b328-2d2a8d4c4159
@@ -260,6 +268,7 @@ stephist(Float64.(memb_stars.vz), bins=9, normalization=:pdf)
 # ╟─8b0d5ad4-2858-47dd-93c4-224fa9e016c8
 # ╠═e4d5406e-ddcd-4b74-81c0-afd25f73f714
 # ╠═eac815ec-680c-42f9-aa40-fa8e87daf2b4
+# ╠═252c3b05-581a-418a-a511-b085c322ebf2
 # ╠═236e3900-4c55-49c0-ad5d-eaa06d292c5c
 # ╠═cb511bb7-ee81-4c74-b07e-1d1b268305d8
 # ╠═82d6afc3-50cc-4e85-924e-dc91ae14f4de

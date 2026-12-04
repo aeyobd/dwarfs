@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.23
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -81,6 +81,9 @@ function get_err(dict, key)
 	end
 end
 
+# ╔═╡ 3d18046b-bbf6-42f1-b40d-fe60f3c85970
+isnothing(nothing)
+
 # ╔═╡ ce0a518e-1cc9-4b3c-a9a6-b465830ddcea
 α_3d_2d = LilGuys.r_h(LilGuys.Exp2D()) / LilGuys.R_h(LilGuys.Exp2D())
 
@@ -102,9 +105,13 @@ function get_rho_mean_h_uncert(galaxyname)
 end
 
 # ╔═╡ 475816ca-baa6-4b51-a4b1-aeeec13ff105
-function get_rho_mean_h(galaxyname)
+function get_rho_mean_h(galaxyname; sigma_v=nothing)
 	props = get_obs_props(galaxyname) |> LilGuys.collapse_errors
-	σv = props["sigma_v"] / LilGuys.V2KMS
+
+	if isnothing(sigma_v)
+		sigma_v = props["sigma_v"]
+	end
+	σv =  sigma_v / LilGuys.V2KMS
 	r_h = LilGuys.arcmin2kpc(props["R_h"], props["distance"]) * α_3d_2d
 	M_h_over_r_h = 3 * σv^2 / LilGuys.G  # times r_h normally
 
@@ -304,6 +311,9 @@ scatter(pericentres, pericentres2)
 # ╔═╡ 08d717ef-ba69-41dc-b5d2-f1273a8f30d3
 scatter(pericentres_v24, middle.(pericentres_v24_2))
 
+# ╔═╡ bc8c7041-ff80-4956-8ac3-1128022639da
+pericentres_boo3
+
 # ╔═╡ ec7d88d3-7503-4c18-9088-04319c6f2e98
 smallfontsize=0.8 * theme(:fontsize)[]
 
@@ -320,14 +330,14 @@ let
 			  xticks = [3, 30, 100, 130],
 			  xminorticks = 10:10:150,
 			  yticks=[1e6, 1e7, 1e8],
-			 limits =(3, 150, 3e5, 3e8)
+			 limits =(3, 150, 1e5, 3e8)
 			 )
 
 
 	x, y = get_MW_mean_density()
 	lines!(x, 3y, color="black", label=L"3\bar{\rho}_\textrm{MW}")
 	text!(15, 2e7, text="likely tidal disruption", fontsize=smallfontsize, rotation=-0.7)
-	band!(x, y*1e-3, 3y, color="black", alpha=0.1)
+	band!(x, y*1e-4, 3y, color="black", alpha=0.1)
 
 	for i in eachindex(classicals)
 		x1 = (pericentres[i])
@@ -359,10 +369,11 @@ let
 	errorscatter!([x.middle], [middle(y)], xerror=[error_interval(x)], yerror=[error_interval(y)], color=COLORS[4])
 	text!(x.middle, y.middle, text="BooIII", color=COLORS[4])
 
+	y = get_rho_mean_h("bootes3", sigma_v=Measurement(1.7, 0.85, 1))
+	errorscatter!([x.middle], [middle(y)], xerror=[error_interval(x)], yerror=[error_interval(y)], color=COLORS[4], alpha=0.5)
+	text!(x.middle, y.middle, text="BooIII (Li)", color=COLORS[4], fontsize=6)
 
-	scatter!([NaN], [NaN], color=:black, marker=:circle, label="MW-only")
-	scatter!([NaN], [NaN], color=:white, strokecolor=:black, strokewidth=smalllinewidth, marker=:circle, label="MW+LMC")
-	axislegend(position=:lb)
+	axislegend(position=:lt)
 
 	@savefig "rho_mean_pericentre"
 	fig
@@ -391,6 +402,7 @@ end
 # ╠═354a9bba-93c0-4c02-8cdc-9fb20063780a
 # ╠═c8a8d5d8-1d50-4bac-8f4f-30d064ef158b
 # ╠═3a4ee436-3a33-468e-9ede-d3ed45356432
+# ╠═3d18046b-bbf6-42f1-b40d-fe60f3c85970
 # ╠═475816ca-baa6-4b51-a4b1-aeeec13ff105
 # ╠═ce0a518e-1cc9-4b3c-a9a6-b465830ddcea
 # ╠═0c08a41a-b21f-4168-82fe-b0ff3da6111e
@@ -417,5 +429,6 @@ end
 # ╠═7533ef4c-38f1-4c12-9953-3a7d4c0cefe1
 # ╠═08d717ef-ba69-41dc-b5d2-f1273a8f30d3
 # ╠═697e49e7-0d4a-4109-95a1-e7602d7cfd70
+# ╠═bc8c7041-ff80-4956-8ac3-1128022639da
 # ╠═ec7d88d3-7503-4c18-9088-04319c6f2e98
 # ╠═6c106a00-445b-4e0f-9168-66a9aeb35767

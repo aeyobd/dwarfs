@@ -71,10 +71,15 @@ function compare_density(gs, modelname_exp; modelname_plummer=nothing, limits=(-
 	if isnothing(y_low)
 		y_low = limits[3]
 	end
+
+    @info modelname_exp
+
 	r_b = ModelUtils.get_r_b(modelname_exp..., lmc=lmc)
+    @info "r_b = $r_b"
 	ModelUtils.plot_r_break_arrow!(r_b, y_low, break_label_visible)
 
 	r_j = ModelUtils.get_r_j(modelname_exp[1:2]..., lmc=lmc)
+    @info "r_j = $r_j"
 	ModelUtils.plot_r_jacobi_arrow!(r_j, y_low, jacobi_label_visible)
 
 	R_h = ModelUtils.get_R_h(galaxy)

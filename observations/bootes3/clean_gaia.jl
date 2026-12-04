@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.8
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -34,7 +34,7 @@ import TOML
 import LilGuys as lguys
 
 # ╔═╡ 0653d025-c0e1-4b98-9701-f3db2f6ebe8d
-galaxy = "sculptor"
+galaxy = "bootes3"
 
 # ╔═╡ c3933f11-ec53-49b0-a7c6-fc34ed8ef5c6
 df = read_fits("$galaxy.fits")
@@ -97,11 +97,10 @@ sum(ismissing.(df.pmra))
 sum(ismissing.(df.parallax))
 
 # ╔═╡ 3eca57d2-3049-4f36-ad15-3219981629dd
-missed_nan = (df.F_NOTANAN .== 1) .!= .!(
+missed_nan = .!(
 	ismissing.(df.pmra) .| ismissing.(df.pmdec)
 	.| ismissing.(df.phot_g_mean_mag) .| ismissing.(df.bp_rp)
 )
-
 
 # ╔═╡ 02836247-daef-4cd1-9fe9-e963a840132a
 sum(missed_nan)

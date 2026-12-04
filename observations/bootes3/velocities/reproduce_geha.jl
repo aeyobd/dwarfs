@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.3
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -27,6 +27,15 @@ using PairPlots
 
 # ╔═╡ bd6dfd17-02ee-4855-be37-fecfdab6776f
 using LilGuys; FIGDIR = "figures"
+
+# ╔═╡ 99c6d8e6-3555-4730-8090-3042ed02e293
+md"""
+Initially, my analysis failed to reproduce Geha+2026's velocity dispersions. This notebook tries to more accurately reproduce their dispersion. I found that the issue is I did not use their table excluding known velocity variable stars, including a few stars they did not keep. 
+
+Additionally, they compute the velocity dispersion as a simple dispersion fit of the LOS velocities, neglecting the proper motion perspective gradient. 
+
+
+"""
 
 # ╔═╡ 3ed8c28f-5908-42dc-a56b-24a9b2685a07
 md"""
@@ -400,6 +409,7 @@ end
 
 
 # ╔═╡ Cell order:
+# ╠═99c6d8e6-3555-4730-8090-3042ed02e293
 # ╟─3ed8c28f-5908-42dc-a56b-24a9b2685a07
 # ╠═428c3d92-e49c-426e-b328-2d2a8d4c4159
 # ╠═8b3ad5b9-0ab3-4349-90d0-013ac96ff6b1

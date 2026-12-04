@@ -6,7 +6,8 @@ import DataFrames: disallowmissing
 using Printf
 import Agama
 
-include("table_utils.jl")
+cd("..")
+include("../table_utils.jl")
 
 units = Agama.VASILIEV_UNITS
 
@@ -119,10 +120,10 @@ end
 println("sculptor --- lmc orbits")
 halo = NFW(r_circ_max=2.5, v_circ_max=25/V2KMS)
 print_orbit_samples(modelnames["scl_lmc_orbits"]..., halo)
-println("sculptor --- lmc flyby")
+println("sculptor --- lmc orbit")
 print_orbit(modelnames["scl_lmc"]..., halo)
 
 
-println("umi --- lmc orbits")
-halo = NFW(r_circ_max=4, v_circ_max=38/V2KMS)
-print_orbit_samples(modelnames["umi_lmc_orbits"]..., halo)
+#println("umi --- lmc orbits")
+#halo = NFW(r_circ_max=4, v_circ_max=38/V2KMS)
+#print_orbit_samples(modelnames["umi_lmc_orbits"]..., halo)

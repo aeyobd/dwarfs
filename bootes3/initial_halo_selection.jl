@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.23
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -52,10 +52,12 @@ md"""
 # ╔═╡ d10fb6a6-6bd1-4748-9c7f-b69cccabe176
 σ_ludlow = 0.10
 
+# ╔═╡ 0d950dd1-4b0d-4525-a53a-815913a7178b
+LilGuys.Ludlow.solve_rmax(18.27 / V2KMS, 0.3)
+
 # ╔═╡ 22629f89-3d2a-457d-b80a-7df412b9c791
 halos_boo3 = OrderedDict(
-	"mean" => NFW(v_circ_max = 22 / V2KMS, r_circ_max = 3.9),
-	"selected" => NFW(v_circ_max = 35 / V2KMS, r_circ_max = 3.0),
+	"mean" => NFW(v_circ_max = 18.27 / V2KMS, r_circ_max = 3.9),
 	)
 
 # ╔═╡ f6178d1d-3687-4538-80e7-4f2efe93ab54
@@ -72,7 +74,7 @@ function derived_properties(obs_props; dlog_Ms=0)
 	log_Ms = log10(obs_props["M_star"]) + dlog_Ms
 	log_Ms_err = obs_props["M_star_err"] / obs_props["M_star"] / log(10)
 
-	v_0 =  LilGuys.find_zero(x -> log10(LilGuys.M_s_from_vel_fattahi(x)) + 10 - log_Ms, [0.01, 0.3])
+	v_0 =  LilGuys.find_zero(x -> log10(LilGuys.M_s_from_vel_fattahi(x)) + 10 - log_Ms, [0.001, 0.3])
 	log_v_0  = log10(v_0)
 	m_fattahi = get_slope(x -> log10(LilGuys.M_s_from_vel_fattahi(10^x)), log_v_0)
 	log_r_0 = log10(LilGuys.Ludlow.solve_rmax(v_0))
@@ -110,7 +112,7 @@ end
 der_props_boo3 = derived_properties(obs_props_boo3)
 
 # ╔═╡ cc422906-8ec9-43ec-9c34-3ccad2509e74
-der_props_boo3_100Ms = derived_properties(obs_props_boo3, dlog_Ms=2)
+der_props_boo3_100Ms = derived_properties(obs_props_boo3, dlog_Ms=-2)
 
 # ╔═╡ e2a2e7b0-fe92-4abc-9b52-842e07138bcc
 10 ^(Measurement(der_props_boo3.log_v_0, der_props_boo3.log_v_0_err)) * V2KMS
@@ -127,7 +129,7 @@ function solve_v_from_dispersion(r0, σv, R_h)
 	stars = LilGuys.Exp2D(R_s=R_h/α_exp)
 
 	f(v) = LilGuys.σv_star_mean(halo(v), stars) - σv/V2KMS
-	v0 = LilGuys.find_zero(f, [0.01, 0.5])
+	v0 = LilGuys.find_zero(f, [0.001, 0.5])
 	return v0
 end
 
@@ -163,10 +165,10 @@ function plot_fattahi!(log_v_0, log_v_0_err; label="Fattahi+18", shade=false)
 	color = COLORS[3]
 
 	if shade
-		hspan!(v_l, v_h, xmax=0.2, color=(color, 0.1))
+		hspan!(v_l, v_h, xmin=0.8, color=(color, 0.1))
 	end
-	hlines!(v_0, color=(color, 0.5), xmax=0.2)
-	text!(0.1, v_0, text=label, color=color, fontsize=smallfontsize)
+	hlines!(v_0, color=(color, 0.5), xmin=0.8)
+	text!(4, v_0, text=label, color=color, fontsize=smallfontsize)
 end
 
 # ╔═╡ 4ff87ef7-2132-4be9-9b71-15510fe3345a
@@ -202,7 +204,7 @@ end
 function plot_mass_concentration!(; rf=1)
 	color = COLORS[8]
 
-	vs = LinRange(10, 90, 1000) / V2KMS
+	vs = LinRange(1, 90, 1000) / V2KMS
 	rs = LilGuys.Ludlow.solve_rmax.(vs)
 	xl = (LilGuys.Ludlow.solve_rmax.(vs, -σ_ludlow))
 	xh =  (LilGuys.Ludlow.solve_rmax.(vs, σ_ludlow))
@@ -249,7 +251,7 @@ function plot_halo_constraints(gs, der_props, halos)
 		xlabel=L"$\,r_\textrm{max}$ / kpc",
 		xscale=log10,
 		yscale=log10,
-		limits=(0.1, 30, 10, 80),
+		limits=(0.1, 8, 10, 80),
 		xminorticks = [0.1:0.1:1; 1:10; 10:10:30],
 			  xticks = [0.1, 1, 10],
 	)
@@ -259,9 +261,9 @@ function plot_halo_constraints(gs, der_props, halos)
 
 	plot_mass_concentration!(rf=rf)
 	R_h = der_props.R_h
-	plot_sigma_v!(7.7; x0 = 1, rf=rf, R_h=R_h)
-	plot_sigma_v!(7.7-1.5; x0 = 1, rf=rf, R_h=R_h)
-	plot_sigma_v!(7.7+2; x0 = 1, rf=rf, R_h=R_h)
+	plot_sigma_v!(obs_props_boo3["sigma_v"]; x0 = 1, rf=rf, R_h=R_h)
+	# plot_sigma_v!(1.7 - 0.0; x0 = 1, rf=rf, R_h=R_h)
+	plot_sigma_v!(obs_props_boo3["sigma_v"] + obs_props_boo3["sigma_v_ep"]; x0 = 1, rf=rf, R_h=R_h)
 
 
 	plot_fattahi!(der_props.log_v_0, der_props.log_v_0_err)
@@ -348,6 +350,18 @@ end
 # ╔═╡ d800f480-3847-43fd-a458-aaaece1d9dcd
 LilGuys.Ludlow.solve_rmax(30/V2KMS, 0.0)
 
+# ╔═╡ ae11428d-57a2-4b29-b43f-51dc371ec865
+R_h = LilGuys.arcmin2kpc(Measurement(33, 3), Measurement(obs_props_boo3["distance"], 2))
+
+# ╔═╡ dc531b8a-9515-4ec7-9db3-8e8322f341cb
+10^der_props_boo3_100Ms.log_v_0 * V2KMS
+
+# ╔═╡ a9bde49a-b8da-4879-8b2d-b6f5c82c056a
+log10(Measurement(1.7, 0.9, 1.0))
+
+# ╔═╡ b6fc52ba-4165-4ca2-a0ce-26c2b4748b9a
+log10(R_h)
+
 # ╔═╡ a15dbc88-8dbf-48d4-8a72-1881151c8e26
 let
 	fig = Figure(size=(4, 3) .* 72)
@@ -355,19 +369,20 @@ let
 	plot_halo_constraints(fig[1,1], der_props_boo3, halos_boo3)
 
 
-	for (v, δc) in [(30, 0), (30, 3*σ_ludlow), (25, 0.3), (30, 0.15)]
+	for (v, δc) in [(18, 0), (16, -2*σ_ludlow)]
 		r = LilGuys.Ludlow.solve_rmax(v/V2KMS, δc)
 		plot_tidal_track!(v, r)
 	end
 
-	annotation!(0, 30, der_props_boo3.R_h, 10, text=L"R_h")
-	plot_fattahi!(der_props_boo3_100Ms.log_v_0, der_props_boo3_100Ms.log_v_0_err, label="100x M⋆", shade=true)
+	# annotation!(0, 30, der_props_boo3.R_h, 10, text=L"R_h")
+	plot_fattahi!(der_props_boo3_100Ms.log_v_0, der_props_boo3_100Ms.log_v_0_err, label="1/100 M⋆", shade=true)
 	# plot_jacobi!(10)
 
 	# plot_jacobi!(18)
-	ylims!(10, 40)
+	vlines!(R_h.middle)
+	vspan!((R_h.middle - 3R_h.lower), (R_h.middle + 3R_h.upper), alpha=0.2)
+	ylims!(1, 40)
 
-	plot_sigma_v!(15; x0 = 1, R_h=der_props_boo3.R_h)
 
 	@savefig "initial_halo_selection"
 	fig
@@ -387,6 +402,7 @@ annotation(0, 20, 0, der_props_boo3.R_h, text="R_h")
 # ╟─3c032178-8d48-4f9c-bcec-9bf704718ea9
 # ╠═c515f500-27c5-403d-b50f-f0f25c7850cd
 # ╠═d10fb6a6-6bd1-4748-9c7f-b69cccabe176
+# ╠═0d950dd1-4b0d-4525-a53a-815913a7178b
 # ╠═22629f89-3d2a-457d-b80a-7df412b9c791
 # ╠═f6178d1d-3687-4538-80e7-4f2efe93ab54
 # ╠═b4bd8f82-ec5d-490b-8be2-08a70f311e24
@@ -417,5 +433,9 @@ annotation(0, 20, 0, der_props_boo3.R_h, text="R_h")
 # ╠═a12a2cfb-d94c-44ec-9a27-782e0120ac97
 # ╠═8b287edc-bcbc-4ce2-b355-1d174bc9dc7a
 # ╠═d800f480-3847-43fd-a458-aaaece1d9dcd
+# ╠═ae11428d-57a2-4b29-b43f-51dc371ec865
+# ╠═dc531b8a-9515-4ec7-9db3-8e8322f341cb
+# ╠═a9bde49a-b8da-4879-8b2d-b6f5c82c056a
+# ╠═b6fc52ba-4165-4ca2-a0ce-26c2b4748b9a
 # ╠═a15dbc88-8dbf-48d4-8a72-1881151c8e26
 # ╠═b6c4be74-0368-4d9d-b6ae-198a26e2a84d
